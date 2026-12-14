@@ -1,4 +1,4 @@
-# Regência MEI: Portal do MEI (protótipo)
+# SuperMEI - portal do MEI (protótipo)
 
 Protótipo navegável do produto para MEI da Regência Contabilidade, com o design do GeraNota Fiscal.
 Dados **fictícios** e integrações **simuladas**. Data de referência fixa: 14/12/2026 (`HOJE_DEMO` em `js/dados.js`).
@@ -51,7 +51,7 @@ js/dados.js        dados de demonstração + armazenamento local
 js/servicos.js     camada de integrações (hoje simulada; mesmas assinaturas da versão real)
 js/auth.js         login de demonstração e sessão
 js/app.js          telas, ações e roteamento
-assets/           logo, símbolo e ícone do GeraNota Fiscal
+assets/           logo e ícones do SuperMEI (kit oficial)
 ```
 
 Valores legais (limite de R$ 81 mil, salário mínimo, ISS/ICMS fixos) ficam só em `js/regras.js`.

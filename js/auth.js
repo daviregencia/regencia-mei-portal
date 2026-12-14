@@ -78,8 +78,8 @@ const Auth = (() => {
     el.className = "login";
     el.innerHTML = `
       <form class="login-cartao" id="formLogin" novalidate>
-        <img class="logo" src="assets/logo-geranota.png" alt="GeraNota Fiscal">
-        <div class="produto">Portal do MEI <span class="st atencao">Demonstração</span></div>
+        <img class="logo so-claro" src="assets/supermei-logo.svg" alt="SuperMEI"><img class="logo so-escuro" src="assets/supermei-logo-claro.svg" alt="SuperMEI">
+        <div class="produto"><span class="st atencao">Demonstração</span></div>
         <h2>Entrar</h2>
         <p>DAS, notas fiscais e prazos do seu MEI. Entre com o CNPJ da empresa ou o e-mail da equipe.</p>
         <div class="campo"><label for="lgUsuario">CNPJ ou e-mail</label><input id="lgUsuario" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="00.000.000/0000-00" required></div>
