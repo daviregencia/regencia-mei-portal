@@ -67,7 +67,7 @@ const Regras = (() => {
     const p = limite ? faturado / limite : 0;
     if (p > 1.2) return { nivel: "urgente", p, texto: "Passou mais de 20% do limite: desenquadramento retroativo a 1º de janeiro, com impostos do Simples sobre todo o ano." };
     if (p > 1) return { nivel: "urgente", p, texto: "Passou do limite (até 20%): DAS complementar sobre o excesso e passagem para ME a partir de janeiro." };
-    if (p >= 0.9) return { nivel: "urgente", p, texto: "Acima de 90% do limite. Hora de planejar a passagem para ME com a Regência." };
+    if (p >= 0.9) return { nivel: "urgente", p, texto: "Acima de 90% do limite. Hora de planejar a passagem para ME com a equipe SuperMEI." };
     if (p >= 0.7) return { nivel: "atencao", p, texto: "Acima de 70% do limite. Acompanhe as próximas notas." };
     return { nivel: "ok", p, texto: "Faturamento dentro do limite com folga." };
   }

@@ -4,11 +4,11 @@
 // As senhas de teste estão no README (seção "Acessos de teste"); aqui só ficam os hashes.
 // Cada usuário aceita mais de uma senha (lista "hashes").
 const Auth = (() => {
-  const CHAVE = "regencia-mei-sessao";
+  const CHAVE = "supermei-sessao";
   const USUARIOS = [
     { login: "12345678000190", nome: "Mariana Luz", perfil: "mei", empresa: "Estúdio Luz Fotografia",
       sal: "b2be50af50198bce", hashes: ["86676049bc4da5eae0f0483c357cd923d7b1c47985be9a7c03d09f3ae79df4e7", "dd93960b525aa835c2dd416f6f454ba333da7d2ee88b2858e21051e2fbad9442"] },
-    { login: "equipe@regencia.teste", nome: "Equipe Regência", perfil: "regencia", empresa: "Regência Contabilidade",
+    { login: "equipe@supermei.teste", nome: "Equipe SuperMEI", perfil: "equipe", empresa: "SuperMEI",
       sal: "81bcafc1d883d4fe", hashes: ["976629678ba8aed1beb8f72f1afa2d762a2154e62d4184426e988a8ec42b845b", "25a713998b799a395bedf092ebecfb9db762d23fdf8674b5caf89b6b466cb593"] },
   ];
   let sessao = null, tentativas = 0, bloqueadoAte = 0;
@@ -93,7 +93,7 @@ const Auth = (() => {
     document.body.appendChild(el);
     const f = el.querySelector("#formLogin"), erro = el.querySelector("#lgErro"), senha = el.querySelector("#lgSenha");
     el.querySelector("#lgVer").addEventListener("click", e => { const ver = senha.type === "password"; senha.type = ver ? "text" : "password"; e.target.textContent = ver ? "Ocultar" : "Mostrar"; });
-    el.querySelector("#lgEsqueci").addEventListener("click", () => { erro.className = "lg-erro info"; erro.textContent = "Fale com a Regência pelo WhatsApp (47) 98861-3720 para redefinir a senha."; });
+    el.querySelector("#lgEsqueci").addEventListener("click", () => { erro.className = "lg-erro info"; erro.textContent = "Na versão real, o link para criar uma nova senha chega no e-mail cadastrado. Nesta demonstração, os acessos estão no README."; });
     f.addEventListener("submit", async e => {
       e.preventDefault();
       const u = el.querySelector("#lgUsuario").value, s = senha.value;

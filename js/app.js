@@ -1,4 +1,4 @@
-// Regência MEI - protótipo navegável (telas e fluxos)
+// SuperMEI - protótipo navegável (telas e fluxos)
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const brl = v => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -75,7 +75,7 @@ function alertas() {
   const proj = Regras.projecaoAnual(fat.porMes, HOJE);
   s.das.filter(d => statusDAS(d).vencido).forEach(d => lista.push({ nivel: "urgente", titulo: `DAS de ${compBR(d.competencia)} em atraso`, texto: `Venceu em ${dataBR(d.vencimento)}. Pague logo para evitar mais juros e manter o MEI regular (benefícios do INSS contam só com o DAS pago).`, acao: "Gerar guia", rota: "das" }));
   if (sit.nivel !== "ok") lista.push({ nivel: sit.nivel, titulo: `Você usou ${pct(sit.p)} do limite do ano`, texto: `${sit.texto} No ritmo atual, ${ANO} fecha em cerca de ${brl0(proj.projecao)}.`, acao: "Ver limite", rota: "limite" });
-  s.obrigacoes.filter(o => o.status === "Pendente" && o.tipo !== "DASN-SIMEI" && diasAte(o.vencimento) <= 45).forEach(o => lista.push({ nivel: diasAte(o.vencimento) <= 15 ? "urgente" : "atencao", titulo: `${o.titulo} em ${dataBR(o.vencimento)}`, texto: o.tipo === "Certificado" ? "O portal usa o certificado para emitir notas e falar com a Receita. A Regência renova para você." : "Renovar antes do vencimento evita bloqueio em licitações e bancos.", acao: o.tipo === "Certificado" ? "Renovar" : "Ver agenda", rota: "agenda" }));
+  s.obrigacoes.filter(o => o.status === "Pendente" && o.tipo !== "DASN-SIMEI" && diasAte(o.vencimento) <= 45).forEach(o => lista.push({ nivel: diasAte(o.vencimento) <= 15 ? "urgente" : "atencao", titulo: `${o.titulo} em ${dataBR(o.vencimento)}`, texto: o.tipo === "Certificado" ? "O portal usa o certificado para emitir notas e falar com a Receita. A equipe SuperMEI renova para você." : "Renovar antes do vencimento evita bloqueio em licitações e bancos.", acao: o.tipo === "Certificado" ? "Renovar" : "Ver agenda", rota: "agenda" }));
   s.das.filter(d => { const st = statusDAS(d); return !st.vencido && st.nivel === "atencao"; }).forEach(d => lista.push({ nivel: "info", titulo: `DAS de ${compBR(d.competencia)} vence em ${dataBR(d.vencimento)}`, texto: `Valor ${brl(d.valor)}. A guia já está disponível.`, acao: "Pagar", rota: "das" }));
   return lista;
 }
@@ -111,7 +111,7 @@ const MENU_MEI = [
   ["integracoes", "Integrações", "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"],
   ["planos", "Meu plano", "M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"],
 ];
-const MENU_REG = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"],
+const MENU_EQ = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"],
   ["atualizar", "Atualizar MEIs", "M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"]];
 
 // ---------- Operação manual (sem Serpro) ----------
@@ -121,11 +121,11 @@ const COMP_ROTINA = (() => { const d = new Date(HOJE.getFullYear(), HOJE.getMont
 function rotina() {
   const s = S();
   if (!s.rotina) {
-    const reg = (cnpj, empresa, situacao, em, extra = {}) => ({ id: Store.novoId(), cnpj, empresa, tipo: "DAS", competencia: COMP_ROTINA, valor: 86.05, vencimento: Regras.vencimentoDAS(COMP_ROTINA), situacao, pagoEm: null, arquivo: { nome: `DAS-${cnpj.replace(/\D/g, "")}-${COMP_ROTINA}.pdf`, tamanho: 48211 }, obs: "", por: "Equipe Regência", em, ...extra });
+    const reg = (cnpj, empresa, situacao, em, extra = {}) => ({ id: Store.novoId(), cnpj, empresa, tipo: "DAS", competencia: COMP_ROTINA, valor: 86.05, vencimento: Regras.vencimentoDAS(COMP_ROTINA), situacao, pagoEm: null, arquivo: { nome: `DAS-${cnpj.replace(/\D/g, "")}-${COMP_ROTINA}.pdf`, tamanho: 48211 }, obs: "", por: "Equipe SuperMEI", em, ...extra });
     s.rotina = { solicitacoes: [], registros: [
       reg("21.111.222/0001-33", "Doces da Vó Lurdes", "Em aberto", "2026-12-08T10:12", { valor: 82.05 }),
       reg("29.000.111/0001-32", "Marido de Aluguel Reparos", "Em aberto", "2026-12-09T14:30", { valor: 86.05 }),
-      reg("12.345.678/0001-90", "Estúdio Luz Fotografia", "Em aberto", "2026-12-10T09:40", { obs: "Guia de novembro anexada. A de julho continua em aberto: se quiser, a Regência parcela." }),
+      reg("12.345.678/0001-90", "Estúdio Luz Fotografia", "Em aberto", "2026-12-10T09:40", { obs: "Guia de novembro anexada. A de julho continua em aberto: se quiser, a equipe SuperMEI parcela." }),
     ] };
     s.das.forEach(d => { if (d.competencia === COMP_ROTINA) d.arquivo = s.rotina.registros[2].arquivo; });
   }
@@ -139,7 +139,7 @@ const pedidosAbertos = () => rotina().solicitacoes.filter(x => !x.atendida);
 const SECOES = { painel: "MEI", clientes: "Cadastros", faq: "Ajuda", integracoes: "Sistema", carteira: "Carteira" };
 const ICO_RESTAURAR = "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", ICO_SAIR = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9";
 function renderLateral() {
-  const s = S(), menu = s.perfil === "mei" ? MENU_MEI : MENU_REG;
+  const s = S(), menu = s.perfil === "mei" ? MENU_MEI : MENU_EQ;
   const atraso = tem("das") ? s.das.filter(d => statusDAS(d).vencido).length : 0, pedidos = pedidosAbertos().length;
   const itens = menu.map(([r, t, p]) => { const livre = s.perfil !== "mei" || tem(r);
     return `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}" class="${livre ? "" : "bloqueado"}" ${livre ? "" : `title="Disponível no plano ${PLANOS[planoMinimo(r)].nome}"`}>${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}${r === "atualizar" && pedidos ? `<span class="contador">${pedidos}</span>` : ""}${livre ? "" : `<span class="cadeado">${ico(ICO_CADEADO)}</span>`}</a>`; }).join("");
@@ -152,9 +152,9 @@ function renderLateral() {
       <button data-acao="sair">${ico(ICO_SAIR)}<span>Sair</span></button>
     </nav>
     <div class="perfil">
-      ${s.perfil === "mei" ? `<b>${esc(s.empresa.fantasia)}</b><br>CNPJ ${s.empresa.cnpj}` : `<b>Equipe Regência</b><br>Departamento MEI`}<br>
+      ${s.perfil === "mei" ? `<b>${esc(s.empresa.fantasia)}</b><br>CNPJ ${s.empresa.cnpj}` : `<b>Equipe SuperMEI</b><br>Atendimento aos MEIs`}<br>
       ${esc(Auth.sessao?.nome || "")} · dados fictícios, referência ${dataBR(HOJE_DEMO)}
-      ${Auth.sessao?.perfil === "regencia" ? `<div class="alternar"><button data-acao="perfil" data-v="mei" class="${s.perfil === "mei" ? "ativo" : ""}">Visão MEI</button><button data-acao="perfil" data-v="regencia" class="${s.perfil === "regencia" ? "ativo" : ""}">Regência</button></div>` : ""}
+      ${Auth.sessao?.perfil === "equipe" ? `<div class="alternar"><button data-acao="perfil" data-v="mei" class="${s.perfil === "mei" ? "ativo" : ""}">Visão MEI</button><button data-acao="perfil" data-v="equipe" class="${s.perfil === "equipe" ? "ativo" : ""}">Equipe</button></div>` : ""}
     </div>`;
 }
 
@@ -234,7 +234,7 @@ telas.painel = () => {
         ${barraLimite(fat.total, lim, proj.projecao)}
         <p style="margin:16px 0 0">${esc(sit.texto)} Sua média é de <b>${brl0(proj.media)}</b> por mês; o limite equivale a <b>${brl0(Regras.LIMITE_MENSAL)}</b>.</p>
         <div class="grade g3 mt" style="gap:10px">${[["Faturado", brl0(fat.total)], ["Disponível", brl0(Math.max(lim - fat.total, 0))], ["Projeção do ano", brl0(proj.projecao)]].map(([t, v]) => `<div class="caixa"><div class="muted" style="font-size:12px">${t}</div><b class="forte" style="font-size:17px">${v}</b></div>`).join("")}</div>
-        ${proj.projecao > lim * 0.9 ? `<div class="caixa mt"><b>Planejamento para ${ANO + 1}:</b> se o faturamento crescer, vale simular a passagem para Microempresa no Simples Nacional. Com fator R, serviços de fotografia podem pagar a partir de 6% sobre a receita. <a href="#" data-acao="simularME">Simular com a Regência</a></div>` : ""}
+        ${proj.projecao > lim * 0.9 ? `<div class="caixa mt"><b>Planejamento para ${ANO + 1}:</b> se o faturamento crescer, vale simular a passagem para Microempresa no Simples Nacional. Com fator R, serviços de fotografia podem pagar a partir de 6% sobre a receita. <a href="#" data-acao="simularME">Simular com a equipe SuperMEI</a></div>` : ""}
       </div>
       ${!tem("agenda") ? cartaoUpgrade("agenda") : `<div class="card"><h2>Próximos vencimentos <a class="btn sec peq" href="#agenda">Ver agenda</a></h2>
         ${ag.map(i => { const d = Regras.parse(i.data); return `<div class="venc"><div class="dia"><b>${Regras.pad(d.getDate())}</b><small>${MESES[d.getMonth()]}${d.getFullYear() !== ANO ? "/" + String(d.getFullYear()).slice(2) : ""}</small></div><div class="o"><b>${esc(i.titulo)}</b><small>${esc(i.detalhe)}</small></div>${i.nivel !== "info" ? `<span class="st ${i.nivel}">${i.nivel === "urgente" ? "! Urgente" : "Atenção"}</span>` : ""}</div>`; }).join("")}
@@ -248,9 +248,9 @@ telas.das = () => {
   const pagos = s.das.filter(d => d.status === "Pago"), abertos = s.das.filter(d => d.status !== "Pago");
   const v = Regras.valorDAS(ANO, s.empresa.atividades);
   const ult = ultimaDe(s.empresa.cnpj), pedido = pedidosAbertos().find(x => x.cnpj === s.empresa.cnpj);
-  return topo("DAS <b>mensal</b>", `A Regência consulta o PGMEI e deixa as guias aqui para você${ult ? `<br><span class="st info" style="margin-top:.4rem">Atualizado pela Regência em ${quando(ult.em)}</span>` : ""}`,
-      pedido ? `<span class="st atencao">Pedido de atualização enviado em ${quando(pedido.em)}</span>` : `<button class="btn sec" data-acao="pedirAtualizacao">↻ Pedir atualização à Regência</button>`) +
-    (ult && ult.obs ? `<div class="alerta info"><span class="ic">i</span><div class="txt"><b>Recado da Regência</b>${esc(ult.obs)}</div></div>` : "") +
+  return topo("DAS <b>mensal</b>", `A equipe SuperMEI consulta o PGMEI e deixa as guias aqui para você${ult ? `<br><span class="st info" style="margin-top:.4rem">Atualizado pela equipe SuperMEI em ${quando(ult.em)}</span>` : ""}`,
+      pedido ? `<span class="st atencao">Pedido de atualização enviado em ${quando(pedido.em)}</span>` : `<button class="btn sec" data-acao="pedirAtualizacao">↻ Pedir atualização à equipe SuperMEI</button>`) +
+    (ult && ult.obs ? `<div class="alerta info"><span class="ic">i</span><div class="txt"><b>Recado da equipe SuperMEI</b>${esc(ult.obs)}</div></div>` : "") +
     `<div class="grade g3">
       ${kpi(`Valor do DAS em ${ANO}`, brl(v.total), `INSS ${brl(v.inss)}${v.icms ? ` + ICMS ${brl(v.icms)}` : ""}${v.iss ? ` + ISS ${brl(v.iss)}` : ""}`, true)}
       ${kpi("Pagas no ano", `${pagos.length} de ${s.das.length}`, `${brl(pagos.reduce((t, d) => t + d.valorPago, 0))} recolhidos`)}
@@ -263,7 +263,7 @@ telas.das = () => {
         <td><span class="st ${st.nivel}">${st.txt}</span></td><td>${d.dataPagamento ? dataBR(d.dataPagamento) : "-"}</td>
         <td class="direita">${d.arquivo ? `<button class="btn sec peq" data-acao="verAnexo" data-c="${d.competencia}">PDF da guia</button> ` : ""}${d.status === "Pago" ? `<button class="btn sec peq" data-acao="comprovanteDAS" data-c="${d.competencia}">Comprovante</button>` : `<button class="btn peq" data-acao="gerarDAS" data-c="${d.competencia}">Gerar guia</button>`}</td></tr>`; }).join("")}
       </tbody></table></div></div>
-    <div class="card mt caixa" style="border:0"><b>Por que pagar em dia:</b> o DAS garante aposentadoria, auxílio-doença e salário-maternidade, e o MEI com débito pode ser excluído do Simples. Guias atrasadas podem ser parceladas; fale com a Regência.</div>`;
+    <div class="card mt caixa" style="border:0"><b>Por que pagar em dia:</b> o DAS garante aposentadoria, auxílio-doença e salário-maternidade, e o MEI com débito pode ser excluído do Simples. Guias atrasadas podem ser parceladas; fale com a equipe SuperMEI.</div>`;
 };
 
 telas.notas = () => {
@@ -371,7 +371,7 @@ telas.declaracao = () => {
           <span>Lucro apurado</span><b>${brl0(lucro)}</b><span>Parcela isenta (32%)</span><b>${brl0(isento)}</b>
           <span class="t">Parcela tributável</span><span class="t">${brl0(tributavel)}</span>
         </div>
-        <p class="muted" style="font-size:12px">O lucro acima da parcela isenta entra como rendimento tributável na declaração do titular. Sem controle das despesas, só a parcela isenta pode ser usada. A Regência confirma os valores na sua declaração de IR.</p>
+        <p class="muted" style="font-size:12px">O lucro acima da parcela isenta entra como rendimento tributável na declaração do titular. Sem controle das despesas, só a parcela isenta pode ser usada. A equipe SuperMEI confirma os valores na sua declaração de IR.</p>
       </div>
     </div>
     ${anterior ? `<div class="card mt"><h2>Declarações anteriores</h2><table><thead><tr><th>Ano</th><th>Situação</th><th>Entregue em</th><th>Recibo</th></tr></thead><tbody><tr><td>${ANO - 1}</td><td><span class="st ok">✓ Entregue</span></td><td>${dataBR(anterior.entregueEm)}</td><td>${anterior.recibo}</td></tr></tbody></table></div>` : ""}`;
@@ -393,7 +393,7 @@ telas.integracoes = () => {
   const card = (sigla, nome, desc, on, acao) => `<div class="card integ"><div class="logo-i">${sigla}</div><div style="flex:1"><b>${nome}</b> <span class="st ${on ? "ok" : "neutro"}">${on ? "✓ Conectado (demonstração)" : "Não conectado"}</span><p>${desc}</p>${on ? "" : `<button class="btn sec peq" data-acao="${acao}">Conectar</button>`}</div></div>`;
   return topo("Integrações", "O que o portal conecta para você não digitar nada duas vezes") +
     `<div class="grade g2i">
-      <div class="card integ"><div class="logo-i">RF</div><div style="flex:1"><b>Receita Federal (PGMEI e DASN-SIMEI)</b> <span class="st info">Manual pela Regência</span><p>Hoje a equipe da Regência consulta o PGMEI, lança a situação e anexa a guia; você recebe tudo aqui. Depois, a consulta passa a ser automática pelo Serpro Integra Contador, com procuração eletrônica.</p></div></div>
+      <div class="card integ"><div class="logo-i">RF</div><div style="flex:1"><b>Receita Federal (PGMEI e DASN-SIMEI)</b> <span class="st info">Manual pela equipe</span><p>Hoje a equipe SuperMEI consulta o PGMEI, lança a situação e anexa a guia; você recebe tudo aqui. Depois, a consulta passa a ser automática pelo Serpro Integra Contador, com procuração eletrônica.</p></div></div>
       ${card("NFS", "Emissor Nacional da NFS-e", "Emite, cancela e consulta notas de serviço no Padrão Nacional, com envio automático do PDF e do XML ao cliente.", i.nfse)}
       ${card("OF", "Banco (Open Finance)", "Importa o extrato da conta PJ e concilia com as notas e despesas automaticamente.", i.banco, "conectarBanco")}
       ${card("WA", "WhatsApp", "Lembrete de DAS, aviso de limite e envio da nota ao cliente pelo WhatsApp.", i.whatsapp, "conectarWhatsapp")}
@@ -486,16 +486,16 @@ telas.conta = () => {
 const FAQ = [
   ["Sobre o MEI", [
     ["Quanto o MEI pode faturar por ano?", `Até ${brl0(Regras.LIMITE_ANUAL)} por ano. No ano em que o MEI foi aberto, o limite é proporcional: ${brl0(Regras.LIMITE_MENSAL)} por mês de atividade. O painel mostra quanto você já usou e quanto ainda pode faturar.`],
-    ["E se eu passar do limite?", "Se passar até 20% (até R$ 97.200), você continua MEI até dezembro, paga um DAS complementar sobre o excesso e vira Microempresa a partir de janeiro. Se passar mais de 20%, o desenquadramento volta para janeiro do mesmo ano e os impostos são recalculados como Microempresa. Fale com a Regência antes de chegar lá."],
+    ["E se eu passar do limite?", "Se passar até 20% (até R$ 97.200), você continua MEI até dezembro, paga um DAS complementar sobre o excesso e vira Microempresa a partir de janeiro. Se passar mais de 20%, o desenquadramento volta para janeiro do mesmo ano e os impostos são recalculados como Microempresa. Fale com a equipe SuperMEI antes de chegar lá."],
     ["Quanto custa o DAS?", `É um valor fixo por mês: 5% do salário mínimo para o INSS (${brl(Regras.valorDAS(2026, {}).inss)} em 2026), mais R$ 1 de ICMS para comércio e indústria e R$ 5 de ISS para serviços. Não depende de quanto você faturou.`],
     ["Quando vence o DAS e o que acontece se atrasar?", "Vence no dia 20 do mês seguinte. Em atraso, tem multa de 0,33% por dia (até 20%) e juros pela Selic. Com DAS em aberto, os meses não contam para aposentadoria e auxílios do INSS, e o MEI pode ser cobrado na dívida ativa."],
     ["O que é a declaração anual (DASN-SIMEI)?", "É a declaração do faturamento do ano anterior, entregue todo ano até 31 de maio, mesmo sem faturamento. Atrasar gera multa. O portal monta a declaração com as notas e receitas lançadas."],
-    ["O MEI pode ter funcionário?", "Pode ter um empregado, que receba o salário mínimo ou o piso da categoria. Nesse caso também há FGTS, INSS do empregado e eSocial, que a Regência pode cuidar."],
+    ["O MEI pode ter funcionário?", "Pode ter um empregado, que receba o salário mínimo ou o piso da categoria. Nesse caso também há FGTS, INSS do empregado e eSocial, que a equipe SuperMEI pode cuidar."],
   ]],
   ["Notas fiscais", [
     ["Preciso emitir nota para todo cliente?", "Para empresas (CNPJ), sim. Para pessoa física, a nota é opcional, mas emitir ajuda a comprovar o faturamento e a renda."],
     ["Que nota o MEI de serviço emite?", "A NFS-e no Padrão Nacional, que é obrigatória para o MEI. O portal emite direto no Emissor Nacional e envia o PDF e o XML ao cliente."],
-    ["Por que o portal bloqueou um serviço?", "O MEI só pode emitir nota de atividades que estão no CNPJ (CNAE). Se precisar de outra atividade, a Regência ajuda a incluir, quando ela é permitida para MEI."],
+    ["Por que o portal bloqueou um serviço?", "O MEI só pode emitir nota de atividades que estão no CNPJ (CNAE). Se precisar de outra atividade, a equipe SuperMEI ajuda a incluir, quando ela é permitida para MEI."],
     ["Como cancelo uma nota?", "Na tela de Notas fiscais, abra a nota e use Cancelar, informando o motivo. Depois do prazo do Emissor Nacional, o cancelamento passa a depender de análise do município."],
   ]],
   ["Planos e conta", [
@@ -504,15 +504,15 @@ const FAQ = [
     ["A conta PJ é obrigatória?", "Não. Ela vem só no plano Completo. Quem já tem conta em outro banco pode usar o plano Gestão e lançar os movimentos, ou conectar o extrato quando a integração bancária estiver pronta."],
   ]],
   ["Segurança e atendimento", [
-    ["Quem acessa meus dados?", "Você e a equipe da Regência que atende o seu MEI. Para falar com a Receita em seu nome, a Regência usa uma procuração eletrônica que você mesmo autoriza no e-CAC e pode cancelar quando quiser."],
-    ["Como falo com um contador?", "Pelo WhatsApp da Regência ou pelos alertas do portal, que já levam ao assunto certo. Em mudanças maiores, como passar para Microempresa, a Regência faz o planejamento com você."],
+    ["Quem acessa meus dados?", "Você e a equipe SuperMEI que atende o seu MEI. Para falar com a Receita em seu nome, a equipe SuperMEI usa uma procuração eletrônica que você mesmo autoriza no e-CAC e pode cancelar quando quiser."],
+    ["Como falo com um contador?", "Pelo WhatsApp do SuperMEI ou pelos alertas do portal, que já levam ao assunto certo. Em mudanças maiores, como passar para Microempresa, a equipe SuperMEI faz o planejamento com você."],
   ]],
 ];
 telas.faq = () => topo("Perguntas frequentes", "Respostas rápidas sobre o MEI, as notas, os planos e o portal") +
   `<div class="faq">${FAQ.map(([grupo, qs]) => `<div class="card"><h2>${grupo}</h2>${qs.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div>`).join("")}
-  <div class="caixa">Não achou a resposta? Fale com a Regência pelo WhatsApp. As regras acima valem para 2026 e podem mudar.</div></div>`;
+  <div class="caixa">Não achou a resposta? Fale com a equipe SuperMEI pelo WhatsApp. As regras acima valem para 2026 e podem mudar.</div></div>`;
 
-// ---------- Tela da Regência ----------
+// ---------- Telas da equipe ----------
 telas.carteira = () => {
   const s = S(), fat = faturamento().total;
   const linhas = s.carteira.map(c => ({ ...c, faturado: c.atual ? fat : c.faturado, dasAtraso: c.atual ? s.das.filter(d => statusDAS(d).vencido).length : c.dasAtraso }))
@@ -528,7 +528,7 @@ telas.carteira = () => {
   const n = k => linhas.filter(filtros[k][1]).length;
   const nivelP = p => p > 1 ? "urgente" : p >= 0.9 ? "urgente" : p >= 0.7 ? "atencao" : "ok";
   const oportunidades = linhas.filter(c => c.p >= 0.9);
-  return topo("Carteira de <b>MEIs</b>", "Visão da equipe Regência: quem precisa de ação hoje", `<button class="btn sec" data-acao="lembreteLote">Enviar lembrete de DAS em lote</button>`) +
+  return topo("Carteira de <b>MEIs</b>", "Visão da equipe SuperMEI: quem precisa de ação hoje", `<button class="btn sec" data-acao="lembreteLote">Enviar lembrete de DAS em lote</button>`) +
     `<div class="grade g4">
       ${kpi("MEIs na carteira", linhas.length, "clientes ativos", true)}
       ${kpi("DAS em atraso", n("atraso"), `${linhas.reduce((t, c) => t + c.dasAtraso, 0)} guia(s) no total`)}
@@ -591,7 +591,7 @@ const acoes = {
   mudarPlano(d) { S().plano = d.v; Store.save(); renderLateral(); toast(`Plano ${PLANOS[d.v].titulo} ativado (demonstração).`); if (!tem(location.hash.replace(/^#\/?/, ""))) location.hash = "#planos"; render(); },
   contaPix() { toast("Pix pela conta PJ: disponível quando o banco parceiro for definido (simulado)."); },
   contaBoleto() { toast("Boleto de cobrança ligado à nota: disponível com o banco parceiro (simulado)."); },
-  perfil(d) { if (d.v === "regencia" && Auth.sessao?.perfil !== "regencia") return; S().perfil = d.v; Store.save(); renderLateral(); location.hash = d.v === "mei" ? "#painel" : "#carteira"; render(); },
+  perfil(d) { if (d.v === "equipe" && Auth.sessao?.perfil !== "equipe") return; S().perfil = d.v; Store.save(); renderLateral(); location.hash = d.v === "mei" ? "#painel" : "#carteira"; render(); },
   abrirMEI() { acoes.perfil({ v: "mei" }); },
   filtroNotas(d) { ui[d.campo] = d.v; render(); },
   filtroCarteira(d) { ui.filtroCarteira = d.v; render(); },
@@ -601,14 +601,14 @@ const acoes = {
   async sincronizarDAS(d, b) { acoes.pedirAtualizacao(); },
   pedirAtualizacao() {
     const s = S(), r = rotina();
-    if (pedidosAbertos().some(x => x.cnpj === s.empresa.cnpj)) return toast("Seu pedido já está com a Regência.");
+    if (pedidosAbertos().some(x => x.cnpj === s.empresa.cnpj)) return toast("Seu pedido já está com a equipe SuperMEI.");
     r.solicitacoes.push({ id: Store.novoId(), cnpj: s.empresa.cnpj, empresa: s.empresa.fantasia, em: agoraDemo(), por: Auth.sessao?.nome || "", atendida: false });
-    Store.save(); render(); toast("Pedido enviado. A Regência atualiza seu DAS em até 1 dia útil.");
+    Store.save(); render(); toast("Pedido enviado. A equipe SuperMEI atualiza seu DAS em até 1 dia útil.");
   },
   verAnexo(d) {
     const das = S().das.find(x => x.competencia === d.c), a = das.arquivo;
     abrirModal("PDF da guia", `<div class="linhas-valor"><span>Arquivo</span><b>${esc(a.nome)}</b><span>Tamanho</span><b>${(a.tamanho / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} KB</b><span>Competência</span><b>${compBR(das.competencia)}</b></div>
-      ${a.dados ? "" : `<p class="ajuda mt">Arquivo de demonstração: na operação real, aqui abre o PDF que a Regência baixou do PGMEI.</p>`}`,
+      ${a.dados ? "" : `<p class="ajuda mt">Arquivo de demonstração: na operação real, aqui abre o PDF que a equipe SuperMEI baixou do PGMEI.</p>`}`,
       `<button class="btn sec" data-fechar>Fechar</button>${a.dados ? `<a class="btn" href="${a.dados}" download="${esc(a.nome)}">Baixar PDF</a>` : ""}`, 480);
   },
   novoRegistro(d) {
@@ -636,7 +636,7 @@ const acoes = {
     if (f && f.size > 400 * 1024) return toast("PDF maior que 400 KB: na demonstração, use um arquivo menor.");
     const dados = f ? await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(f); }) : null;
     const arquivo = f ? { nome: f.name, tamanho: f.size, dados } : null;
-    const reg = { id: Store.novoId(), cnpj, empresa: c.nome, tipo, arquivo, obs: $("#rObs").value.trim(), por: Auth.sessao?.nome || "Equipe Regência", em: agoraDemo() };
+    const reg = { id: Store.novoId(), cnpj, empresa: c.nome, tipo, arquivo, obs: $("#rObs").value.trim(), por: Auth.sessao?.nome || "Equipe SuperMEI", em: agoraDemo() };
     if (tipo === "DAS") {
       const comp = $("#rComp").value, valor = Number($("#rValor").value), venc = $("#rVenc").value, sit = $("#rSit").value, pago = sit === "Pago" ? $("#rPago").value : null;
       if (!comp || !(valor > 0) || !venc || (sit === "Pago" && !pago)) return toast("Preencha competência, valor, vencimento e data do pagamento.");
@@ -684,7 +684,7 @@ const acoes = {
     $("#guiaDAS").innerHTML = `<div class="mt"><div class="campo"><label>Linha digitável (código de barras)</label><div class="codigo">${g.linhaDigitavel}</div></div>
       <div class="campo mt"><label>Pix copia e cola</label><div class="codigo">${g.pixCopiaECola}</div></div>
       <div class="acoes mt"><button class="btn sec peq" data-acao="copiar" data-t="${g.pixCopiaECola}">Copiar Pix</button><button class="btn sec peq" data-acao="copiar" data-t="${g.linhaDigitavel}">Copiar código de barras</button><button class="btn sec peq" data-acao="whatsDAS">Enviar no WhatsApp</button></div>
-      <p class="muted" style="font-size:12px">Demonstração: estes códigos são fictícios e não pagam nada. Na operação real, vale a guia em PDF que a Regência anexou.</p></div>`;
+      <p class="muted" style="font-size:12px">Demonstração: estes códigos são fictícios e não pagam nada. Na operação real, vale a guia em PDF que a equipe SuperMEI anexou.</p></div>`;
   },
   marcarPago(d) {
     const das = S().das.find(x => x.competencia === d.c), dp = $("#dataPag")?.value || HOJE_DEMO;
@@ -714,7 +714,7 @@ const acoes = {
       const fat = faturamento().total, lim = limite(), depois = fat + valor, sit = Regras.situacaoLimite(depois, lim);
       $("#btnEmitir").disabled = !permitido || valor <= 0;
       $("#nImpacto").innerHTML = !permitido
-        ? cartaoAlerta({ nivel: "urgente", titulo: "Atividade fora do seu MEI", texto: `O CNAE ${serv.cnae} não está no cadastro da empresa e a nota não pode ser emitida. Fale com a Regência para ver se a atividade é permitida ao MEI e incluí-la.` })
+        ? cartaoAlerta({ nivel: "urgente", titulo: "Atividade fora do seu MEI", texto: `O CNAE ${serv.cnae} não está no cadastro da empresa e a nota não pode ser emitida. Fale com a equipe SuperMEI para ver se a atividade é permitida ao MEI e incluí-la.` })
         : `<div class="caixa"><div class="linhas-valor"><span>Faturado no ano antes desta nota</span><b>${brl(fat)}</b><span>Depois desta nota</span><b>${brl(depois)}</b><span class="t">Uso do limite</span><span class="t">${pct(depois / lim)}</span></div></div>${sit.nivel !== "ok" ? cartaoAlerta({ nivel: sit.nivel, titulo: `Com esta nota você chega a ${pct(sit.p)} do limite`, texto: sit.texto }) : ""}`;
     };
     $("#nServ").addEventListener("change", () => { $("#nValor").value = s.servicos.find(v => v.id === $("#nServ").value).valorSugerido; atualizar(); });
@@ -809,7 +809,7 @@ const acoes = {
   },
 
   async transmitirDASN(d, b) { const r = await comCarregando(b, () => Servicos.receita.transmitirDASN(S().empresa.cnpj, ANO, faturamento())); toast(`Declaração transmitida. Recibo ${r.recibo} (simulado).`); },
-  simularME(d, b, e) { e?.preventDefault(); toast("Pedido de simulação enviado para a equipe Regência (simulado)."); },
+  simularME(d, b, e) { e?.preventDefault(); toast("Pedido de simulação enviado para a equipe SuperMEI (simulado)."); },
   conectarBanco() { toast("Integração bancária (Open Finance) entra na fase 2 do produto."); },
   conectarWhatsapp() { toast("WhatsApp Business entra na fase 2 do produto."); },
   conectarMarketplace() { toast("Marketplaces entram na fase 3 do produto."); },
@@ -823,7 +823,7 @@ function render() {
   const s = S();
   let rota = location.hash.replace(/^#\/?/, ""), ancora = null;
   if (rota === "limite") { rota = "painel"; ancora = "limite"; }
-  const validas = s.perfil === "mei" ? MENU_MEI.map(m => m[0]) : MENU_REG.map(m => m[0]);
+  const validas = s.perfil === "mei" ? MENU_MEI.map(m => m[0]) : MENU_EQ.map(m => m[0]);
   if (!validas.includes(rota)) rota = validas[0];
   $("#conteudo").innerHTML = s.perfil === "mei" && !tem(rota) ? telas.bloqueado(rota) : telas[rota]();
   document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("ativo", a.dataset.rota === rota));

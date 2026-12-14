@@ -3,7 +3,7 @@
 const HOJE_DEMO = "2026-12-14"; // data fixa para a demonstração ficar coerente
 
 const Store = (() => {
-  const KEY = "regencia-mei-demo-v2";
+  const KEY = "supermei-demo-v3";
   let state = null;
 
   function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }

@@ -6,7 +6,7 @@ const Servicos = (() => {
   const digitos = n => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join("");
 
   return {
-    // Serpro Integra Contador: PGMEI e DASN-SIMEI (procuração eletrônica para a Regência)
+    // Serpro Integra Contador: PGMEI e DASN-SIMEI (procuração eletrônica para a equipe que atende o MEI)
     receita: {
       async consultarDAS(cnpj, ano) { await espera(); return { ok: true, consultadoEm: new Date().toISOString() }; },
       async gerarDAS(cnpj, competencia, dataPagamento, valorTotal) {

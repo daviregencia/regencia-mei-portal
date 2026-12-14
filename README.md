@@ -1,6 +1,6 @@
 # SuperMEI - portal do MEI (protótipo)
 
-Protótipo navegável do produto para MEI da Regência Contabilidade, com o layout do GeraNota e a identidade SuperMEI.
+Protótipo navegável do SuperMEI, portal para o microempreendedor individual.
 Dados **fictícios** e integrações **simuladas**. Data de referência fixa: 14/12/2026 (`HOJE_DEMO` em `js/dados.js`).
 
 ## Como abrir
@@ -10,7 +10,7 @@ Online (GitHub Pages): https://daviregencia.github.io/regencia-mei-portal/
 Localmente:
 
 ```powershell
-python -m http.server 8765 --bind 127.0.0.1 --directory "$HOME\Downloads\mei-regencia"
+python -m http.server 8765 --bind 127.0.0.1 --directory .
 ```
 
 Depois abra http://127.0.0.1:8765 e entre com um dos acessos de teste abaixo. O botão "Restaurar dados" volta a demonstração ao início (os dados ficam no `localStorage` do navegador).
@@ -20,7 +20,7 @@ Depois abra http://127.0.0.1:8765 e entre com um dos acessos de teste abaixo. O 
 | Perfil | Usuário | Senha |
 |---|---|---|
 | Empresa de teste (MEI): Estúdio Luz Fotografia | CNPJ `12.345.678/0001-90` | `yaczky-EynJyD` ou `12345678` |
-| Equipe Regência (carteira de MEIs) | `equipe@regencia.teste` | `7pplYi-kaI95S` ou `12345678` |
+| Equipe SuperMEI (carteira de MEIs) | `equipe@supermei.teste` | `7pplYi-kaI95S` ou `12345678` |
 
 O login deste protótipo roda só no navegador (hash SHA-256 com sal em `js/auth.js`) e **não protege dados reais**.
 A sessão dura 8 horas ou até fechar a aba; 5 senhas erradas bloqueiam por 30 segundos.
@@ -43,7 +43,7 @@ Enquanto o Serpro Integra Contador não é contratado, a equipe atualiza os MEIs
 1. Na visão da equipe, tela **Atualizar MEIs**: lista da rotina do mês (quem já foi atualizado e quem falta) e pedidos feitos pelos clientes.
 2. A pessoa copia o CNPJ, abre o PGMEI (CNPJ + captcha), gera a guia e confere o extrato/pendências.
 3. Em **Lançar atualização**, informa competência, valor, vencimento, situação (em aberto ou pago) e anexa o PDF; também serve para o recibo da DASN-SIMEI.
-4. O cliente vê na hora, na tela DAS: situação, PDF da guia, recado e "Atualizado pela Regência em ...". Pelo botão **Pedir atualização à Regência** ele avisa a equipe.
+4. O cliente vê na hora, na tela DAS: situação, PDF da guia, recado e "Atualizado pela equipe SuperMEI em ...". Pelo botão **Pedir atualização à equipe SuperMEI** ele avisa a equipe.
 
 Na demonstração tudo fica no navegador (PDF até 400 KB). Para usar com clientes reais é preciso um backend com banco, login e armazenamento de arquivos, nunca este repositório público.
 
@@ -63,14 +63,14 @@ Na demonstração tudo fica no navegador (PDF até 400 KB). Para usar com client
 | Perguntas frequentes | Limite, DAS, atraso, declaração anual, notas, planos, conta e segurança |
 | Meu plano | Os 3 pacotes lado a lado, tabela de comparação e troca de plano |
 | Integrações | Status de Receita, NFS-e, banco, WhatsApp e marketplaces |
-| Atualizar MEIs (visão Regência) | Rotina mensal manual: pedidos dos clientes, quem falta atualizar, lançamento de DAS e DASN com PDF, histórico |
-| Carteira (visão Regência) | Todos os MEIs: DAS em atraso, uso do limite, certificado, último acesso, oportunidades de migração para ME |
+| Atualizar MEIs (visão da equipe) | Rotina mensal manual: pedidos dos clientes, quem falta atualizar, lançamento de DAS e DASN com PDF, histórico |
+| Carteira (visão da equipe) | Todos os MEIs: DAS em atraso, uso do limite, certificado, último acesso, oportunidades de migração para ME |
 
 ## Estrutura
 
 ```
 index.html
-css/app.css        layout do GeraNota com as cores do SuperMEI (violeta #4B2BE0, amarelo #FFC633, Sora, modo escuro)
+css/app.css        cores e fonte do SuperMEI (violeta #4B2BE0, amarelo #FFC633, Sora, modo escuro)
 js/regras.js       regras do MEI: limite, valor e vencimento do DAS, multa/juros, alertas
 js/dados.js        dados de demonstração + armazenamento local
 js/servicos.js     camada de integrações (hoje simulada; mesmas assinaturas da versão real)
@@ -83,8 +83,8 @@ Valores legais (limite de R$ 81 mil, salário mínimo, ISS/ICMS fixos) ficam só
 
 ## Próximos passos para virar produto
 
-1. **Backend + banco** (multiempresa, login gov.br ou e-mail, perfis MEI/Regência, LGPD e trilha de auditoria).
-2. **Serpro Integra Contador**: contratar, cadastrar a procuração eletrônica da Regência e ligar `Servicos.receita` (PGMEI, DASN-SIMEI, situação fiscal).
+1. **Backend + banco** (multiempresa, login gov.br ou e-mail, perfis MEI/equipe, LGPD e trilha de auditoria).
+2. **Serpro Integra Contador**: contratar, cadastrar a procuração eletrônica da empresa que atende os MEIs e ligar `Servicos.receita` (PGMEI, DASN-SIMEI, situação fiscal).
 3. **NFS-e Nacional**: API do Emissor Nacional (certificado da empresa) ou um intermediário (Focus NFe, PlugNotas, NFE.io) em `Servicos.nfse`.
 4. **WhatsApp Business** para lembretes de DAS e envio de notas.
 5. Fase 2: Open Finance/conciliação, cobrança (Pix/boleto), módulo do funcionário (eSocial/FGTS Digital).
