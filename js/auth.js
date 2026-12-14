@@ -2,13 +2,14 @@
 // ATENÇÃO: é só uma tela de demonstração, que roda no navegador. Não protege dados de verdade:
 // na versão real, o login (gov.br ou e-mail + senha com 2 fatores) fica no backend.
 // As senhas de teste estão no README (seção "Acessos de teste"); aqui só ficam os hashes.
+// Cada usuário aceita mais de uma senha (lista "hashes").
 const Auth = (() => {
   const CHAVE = "regencia-mei-sessao";
   const USUARIOS = [
     { login: "12345678000190", nome: "Mariana Luz", perfil: "mei", empresa: "Estúdio Luz Fotografia",
-      sal: "b2be50af50198bce", hash: "86676049bc4da5eae0f0483c357cd923d7b1c47985be9a7c03d09f3ae79df4e7" },
+      sal: "b2be50af50198bce", hashes: ["86676049bc4da5eae0f0483c357cd923d7b1c47985be9a7c03d09f3ae79df4e7", "dd93960b525aa835c2dd416f6f454ba333da7d2ee88b2858e21051e2fbad9442"] },
     { login: "equipe@regencia.teste", nome: "Equipe Regência", perfil: "regencia", empresa: "Regência Contabilidade",
-      sal: "81bcafc1d883d4fe", hash: "976629678ba8aed1beb8f72f1afa2d762a2154e62d4184426e988a8ec42b845b" },
+      sal: "81bcafc1d883d4fe", hashes: ["976629678ba8aed1beb8f72f1afa2d762a2154e62d4184426e988a8ec42b845b", "25a713998b799a395bedf092ebecfb9db762d23fdf8674b5caf89b6b466cb593"] },
   ];
   let sessao = null, tentativas = 0, bloqueadoAte = 0;
 
@@ -25,7 +26,7 @@ const Auth = (() => {
   async function entrar(login, senha) {
     if (Date.now() < bloqueadoAte) return { ok: false, erro: `Muitas tentativas. Aguarde ${Math.ceil((bloqueadoAte - Date.now()) / 1000)} segundos.` };
     const u = USUARIOS.find(x => x.login === normalizar(login));
-    const ok = u && (await sha256(`${u.sal}:${senha}`)) === u.hash;
+    const ok = u && u.hashes.includes(await sha256(`${u.sal}:${senha}`));
     if (!ok) {
       if (++tentativas >= 5) { bloqueadoAte = Date.now() + 30000; tentativas = 0; }
       return { ok: false, erro: "CNPJ, e-mail ou senha incorretos." };

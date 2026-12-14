@@ -19,8 +19,8 @@ Depois abra http://127.0.0.1:8765 e entre com um dos acessos de teste abaixo. O 
 
 | Perfil | Usuário | Senha |
 |---|---|---|
-| Empresa de teste (MEI): Estúdio Luz Fotografia | CNPJ `12.345.678/0001-90` | `yaczky-EynJyD` |
-| Equipe Regência (carteira de MEIs) | `equipe@regencia.teste` | `7pplYi-kaI95S` |
+| Empresa de teste (MEI): Estúdio Luz Fotografia | CNPJ `12.345.678/0001-90` | `yaczky-EynJyD` ou `12345678` |
+| Equipe Regência (carteira de MEIs) | `equipe@regencia.teste` | `7pplYi-kaI95S` ou `12345678` |
 
 O login deste protótipo roda só no navegador (hash SHA-256 com sal em `js/auth.js`) e **não protege dados reais**.
 A sessão dura 8 horas ou até fechar a aba; 5 senhas erradas bloqueiam por 30 segundos.
