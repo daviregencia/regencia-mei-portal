@@ -36,6 +36,17 @@ Na versão real, o login vai para o backend (gov.br ou e-mail + senha com 2 fato
 
 Preços a definir. Na demonstração a tela **Meu plano** troca o pacote na hora; o que não está no pacote aparece com cadeado e leva à oferta do plano seguinte. A empresa de teste começa no Completo. A regra fica em `PLANOS` (`js/app.js`).
 
+## Operação manual (sem Serpro)
+
+Enquanto o Serpro Integra Contador não é contratado, a equipe atualiza os MEIs à mão:
+
+1. Na visão da equipe, tela **Atualizar MEIs**: lista da rotina do mês (quem já foi atualizado e quem falta) e pedidos feitos pelos clientes.
+2. A pessoa copia o CNPJ, abre o PGMEI (CNPJ + captcha), gera a guia e confere o extrato/pendências.
+3. Em **Lançar atualização**, informa competência, valor, vencimento, situação (em aberto ou pago) e anexa o PDF; também serve para o recibo da DASN-SIMEI.
+4. O cliente vê na hora, na tela DAS: situação, PDF da guia, recado e "Atualizado pela Regência em ...". Pelo botão **Pedir atualização à Regência** ele avisa a equipe.
+
+Na demonstração tudo fica no navegador (PDF até 400 KB). Para usar com clientes reais é preciso um backend com banco, login e armazenamento de arquivos, nunca este repositório público.
+
 ## O que já existe
 
 | Tela | O que faz |
@@ -52,6 +63,7 @@ Preços a definir. Na demonstração a tela **Meu plano** troca o pacote na hora
 | Perguntas frequentes | Limite, DAS, atraso, declaração anual, notas, planos, conta e segurança |
 | Meu plano | Os 3 pacotes lado a lado, tabela de comparação e troca de plano |
 | Integrações | Status de Receita, NFS-e, banco, WhatsApp e marketplaces |
+| Atualizar MEIs (visão Regência) | Rotina mensal manual: pedidos dos clientes, quem falta atualizar, lançamento de DAS e DASN com PDF, histórico |
 | Carteira (visão Regência) | Todos os MEIs: DAS em atraso, uso do limite, certificado, último acesso, oportunidades de migração para ME |
 
 ## Estrutura

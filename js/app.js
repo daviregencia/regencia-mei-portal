@@ -111,15 +111,38 @@ const MENU_MEI = [
   ["integracoes", "Integrações", "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"],
   ["planos", "Meu plano", "M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"],
 ];
-const MENU_REG = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"]];
+const MENU_REG = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"],
+  ["atualizar", "Atualizar MEIs", "M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"]];
+
+// ---------- Operação manual (sem Serpro) ----------
+// A equipe consulta o PGMEI, lança a situação e anexa a guia; o cliente vê no portal.
+const PGMEI_URL = "https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao";
+const COMP_ROTINA = (() => { const d = new Date(HOJE.getFullYear(), HOJE.getMonth() - 1, 1); return `${d.getFullYear()}-${Regras.pad(d.getMonth() + 1)}`; })();
+function rotina() {
+  const s = S();
+  if (!s.rotina) {
+    const reg = (cnpj, empresa, situacao, em, extra = {}) => ({ id: Store.novoId(), cnpj, empresa, tipo: "DAS", competencia: COMP_ROTINA, valor: 86.05, vencimento: Regras.vencimentoDAS(COMP_ROTINA), situacao, pagoEm: null, arquivo: { nome: `DAS-${cnpj.replace(/\D/g, "")}-${COMP_ROTINA}.pdf`, tamanho: 48211 }, obs: "", por: "Equipe Regência", em, ...extra });
+    s.rotina = { solicitacoes: [], registros: [
+      reg("21.111.222/0001-33", "Doces da Vó Lurdes", "Em aberto", "2026-12-08T10:12", { valor: 82.05 }),
+      reg("29.000.111/0001-32", "Marido de Aluguel Reparos", "Em aberto", "2026-12-09T14:30", { valor: 86.05 }),
+      reg("12.345.678/0001-90", "Estúdio Luz Fotografia", "Em aberto", "2026-12-10T09:40", { obs: "Guia de novembro anexada. A de julho continua em aberto: se quiser, a Regência parcela." }),
+    ] };
+    s.das.forEach(d => { if (d.competencia === COMP_ROTINA) d.arquivo = s.rotina.registros[2].arquivo; });
+  }
+  return s.rotina;
+}
+const quando = iso => `${dataBR(iso.slice(0, 10))} às ${iso.slice(11, 16)}`;
+const agoraDemo = () => `${HOJE_DEMO}T${Regras.pad(new Date().getHours())}:${Regras.pad(new Date().getMinutes())}`;
+const ultimaDe = cnpj => rotina().registros.filter(r => r.cnpj === cnpj).sort((a, b) => b.em.localeCompare(a.em))[0];
+const pedidosAbertos = () => rotina().solicitacoes.filter(x => !x.atendida);
 
 const SECOES = { painel: "MEI", clientes: "Cadastros", faq: "Ajuda", integracoes: "Sistema", carteira: "Carteira" };
 const ICO_RESTAURAR = "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", ICO_SAIR = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9";
 function renderLateral() {
   const s = S(), menu = s.perfil === "mei" ? MENU_MEI : MENU_REG;
-  const atraso = tem("das") ? s.das.filter(d => statusDAS(d).vencido).length : 0;
+  const atraso = tem("das") ? s.das.filter(d => statusDAS(d).vencido).length : 0, pedidos = pedidosAbertos().length;
   const itens = menu.map(([r, t, p]) => { const livre = s.perfil !== "mei" || tem(r);
-    return `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}" class="${livre ? "" : "bloqueado"}" ${livre ? "" : `title="Disponível no plano ${PLANOS[planoMinimo(r)].nome}"`}>${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}${livre ? "" : `<span class="cadeado">${ico(ICO_CADEADO)}</span>`}</a>`; }).join("");
+    return `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}" class="${livre ? "" : "bloqueado"}" ${livre ? "" : `title="Disponível no plano ${PLANOS[planoMinimo(r)].nome}"`}>${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}${r === "atualizar" && pedidos ? `<span class="contador">${pedidos}</span>` : ""}${livre ? "" : `<span class="cadeado">${ico(ICO_CADEADO)}</span>`}</a>`; }).join("");
   $("#lateral").innerHTML = `
     <img class="logo so-claro" src="assets/supermei-logo.svg" alt="SuperMEI"><img class="logo so-escuro" src="assets/supermei-logo-claro.svg" alt="SuperMEI">
     <div class="produto"><span class="st atencao">Demonstração</span>${s.perfil === "mei" ? `<a class="st info" href="#planos">Plano ${PLANOS[planoAtual()].nome}</a>` : ""}</div>
@@ -224,8 +247,10 @@ telas.das = () => {
   const s = S(), lista = [...s.das].sort((a, b) => b.competencia.localeCompare(a.competencia));
   const pagos = s.das.filter(d => d.status === "Pago"), abertos = s.das.filter(d => d.status !== "Pago");
   const v = Regras.valorDAS(ANO, s.empresa.atividades);
-  return topo("DAS <b>mensal</b>", "Guias do MEI direto da Receita Federal, sem precisar entrar no PGMEI",
-      `<button class="btn sec" data-acao="sincronizarDAS">↻ Atualizar com a Receita</button>`) +
+  const ult = ultimaDe(s.empresa.cnpj), pedido = pedidosAbertos().find(x => x.cnpj === s.empresa.cnpj);
+  return topo("DAS <b>mensal</b>", `A Regência consulta o PGMEI e deixa as guias aqui para você${ult ? `<br><span class="st info" style="margin-top:.4rem">Atualizado pela Regência em ${quando(ult.em)}</span>` : ""}`,
+      pedido ? `<span class="st atencao">Pedido de atualização enviado em ${quando(pedido.em)}</span>` : `<button class="btn sec" data-acao="pedirAtualizacao">↻ Pedir atualização à Regência</button>`) +
+    (ult && ult.obs ? `<div class="alerta info"><span class="ic">i</span><div class="txt"><b>Recado da Regência</b>${esc(ult.obs)}</div></div>` : "") +
     `<div class="grade g3">
       ${kpi(`Valor do DAS em ${ANO}`, brl(v.total), `INSS ${brl(v.inss)}${v.icms ? ` + ICMS ${brl(v.icms)}` : ""}${v.iss ? ` + ISS ${brl(v.iss)}` : ""}`, true)}
       ${kpi("Pagas no ano", `${pagos.length} de ${s.das.length}`, `${brl(pagos.reduce((t, d) => t + d.valorPago, 0))} recolhidos`)}
@@ -236,7 +261,7 @@ telas.das = () => {
       <tbody>${lista.map(d => { const st = statusDAS(d); return `<tr>
         <td><b>${compBR(d.competencia)}</b></td><td>${dataBR(d.vencimento)}</td><td class="num">${brl(d.valor)}</td>
         <td><span class="st ${st.nivel}">${st.txt}</span></td><td>${d.dataPagamento ? dataBR(d.dataPagamento) : "-"}</td>
-        <td class="direita">${d.status === "Pago" ? `<button class="btn sec peq" data-acao="comprovanteDAS" data-c="${d.competencia}">Comprovante</button>` : `<button class="btn peq" data-acao="gerarDAS" data-c="${d.competencia}">Gerar guia</button>`}</td></tr>`; }).join("")}
+        <td class="direita">${d.arquivo ? `<button class="btn sec peq" data-acao="verAnexo" data-c="${d.competencia}">PDF da guia</button> ` : ""}${d.status === "Pago" ? `<button class="btn sec peq" data-acao="comprovanteDAS" data-c="${d.competencia}">Comprovante</button>` : `<button class="btn peq" data-acao="gerarDAS" data-c="${d.competencia}">Gerar guia</button>`}</td></tr>`; }).join("")}
       </tbody></table></div></div>
     <div class="card mt caixa" style="border:0"><b>Por que pagar em dia:</b> o DAS garante aposentadoria, auxílio-doença e salário-maternidade, e o MEI com débito pode ser excluído do Simples. Guias atrasadas podem ser parceladas; fale com a Regência.</div>`;
 };
@@ -368,7 +393,7 @@ telas.integracoes = () => {
   const card = (sigla, nome, desc, on, acao) => `<div class="card integ"><div class="logo-i">${sigla}</div><div style="flex:1"><b>${nome}</b> <span class="st ${on ? "ok" : "neutro"}">${on ? "✓ Conectado (demonstração)" : "Não conectado"}</span><p>${desc}</p>${on ? "" : `<button class="btn sec peq" data-acao="${acao}">Conectar</button>`}</div></div>`;
   return topo("Integrações", "O que o portal conecta para você não digitar nada duas vezes") +
     `<div class="grade g2i">
-      ${card("RF", "Receita Federal (Serpro Integra Contador)", "Gera e consulta o DAS (PGMEI), envia a DASN-SIMEI e acompanha a situação fiscal, com procuração eletrônica para a Regência.", i.receita)}
+      <div class="card integ"><div class="logo-i">RF</div><div style="flex:1"><b>Receita Federal (PGMEI e DASN-SIMEI)</b> <span class="st info">Manual pela Regência</span><p>Hoje a equipe da Regência consulta o PGMEI, lança a situação e anexa a guia; você recebe tudo aqui. Depois, a consulta passa a ser automática pelo Serpro Integra Contador, com procuração eletrônica.</p></div></div>
       ${card("NFS", "Emissor Nacional da NFS-e", "Emite, cancela e consulta notas de serviço no Padrão Nacional, com envio automático do PDF e do XML ao cliente.", i.nfse)}
       ${card("OF", "Banco (Open Finance)", "Importa o extrato da conta PJ e concilia com as notas e despesas automaticamente.", i.banco, "conectarBanco")}
       ${card("WA", "WhatsApp", "Lembrete de DAS, aviso de limite e envio da nota ao cliente pelo WhatsApp.", i.whatsapp, "conectarWhatsapp")}
@@ -526,6 +551,40 @@ telas.carteira = () => {
     </div>`;
 };
 
+telas.atualizar = () => {
+  const s = S(), r = rotina(), comp = COMP_ROTINA;
+  const feitos = new Set(r.registros.filter(x => x.tipo === "DAS" && x.competencia === comp).map(x => x.cnpj));
+  const pedidos = pedidosAbertos(), hist = [...r.registros].sort((a, b) => b.em.localeCompare(a.em)).slice(0, 10);
+  const descr = x => x.tipo === "DAS" ? `DAS ${compBR(x.competencia)} · ${x.situacao}${x.pagoEm ? ` em ${dataBR(x.pagoEm)}` : ""} · ${brl(x.valor)}` : `Declaração anual ${x.ano} · recibo ${esc(x.recibo || "-")}`;
+  return topo("Atualizar <b>MEIs</b>", "Sem integração com a Receita: a equipe consulta o PGMEI, lança aqui e o cliente vê no portal",
+      `<a class="btn sec" href="${PGMEI_URL}" target="_blank" rel="noopener">Abrir o PGMEI</a><button class="btn" data-acao="novoRegistro">+ Lançar atualização</button>`) +
+    `<div class="grade g4">
+      ${kpi("Competência da rotina", `<span style="font-size:1.45rem">${compBR(comp)}</span>`, `DAS vence em ${dataBR(Regras.vencimentoDAS(comp))}`, true)}
+      ${kpi("Atualizados", `${feitos.size} de ${s.carteira.length}`, "MEIs com o DAS do mês lançado")}
+      ${kpi("Faltam", s.carteira.length - feitos.size, `cerca de ${Math.ceil((s.carteira.length - feitos.size) * 4)} min de trabalho`)}
+      ${kpi("Pedidos dos clientes", pedidos.length, pedidos.length ? "aguardando atualização" : "nenhum pendente")}
+    </div>
+    ${pedidos.length ? `<div class="card mt"><h2>Pedidos de atualização <small>feitos pelos clientes no portal</small></h2>${pedidos.map(x => `<div class="alerta atencao"><span class="ic">!</span><div class="txt"><b>${esc(x.empresa)}</b>Pediu em ${quando(x.em)} · CNPJ ${x.cnpj}</div><button class="btn peq" data-acao="novoRegistro" data-cnpj="${x.cnpj}">Atualizar agora</button></div>`).join("")}</div>` : ""}
+    <div class="grade g2 mt">
+      <div class="card"><h2>Rotina de ${compBR(comp)} <small>${feitos.size} de ${s.carteira.length} feitos</small></h2>
+        <div class="tabela-rol"><table><thead><tr><th>Empresa</th><th>Última atualização</th><th></th></tr></thead><tbody>
+        ${[...s.carteira].sort((a, b) => feitos.has(a.cnpj) - feitos.has(b.cnpj) || a.nome.localeCompare(b.nome)).map(c => { const u = ultimaDe(c.cnpj), ok = feitos.has(c.cnpj);
+          return `<tr><td><b>${esc(c.nome)}</b><br><small class="muted">${c.cnpj} <button class="link" style="font-size:.75rem" data-acao="copiar" data-t="${c.cnpj.replace(/\D/g, "")}">copiar</button></small></td>
+          <td>${u ? `${quando(u.em)}<br><small class="muted">${descr(u)}</small>` : `<span class="muted">nunca</span>`}</td>
+          <td class="direita">${ok ? `<span class="st ok">✓ Feito</span>` : `<button class="btn sec peq" data-acao="novoRegistro" data-cnpj="${c.cnpj}">Lançar</button>`}</td></tr>`; }).join("")}
+        </tbody></table></div></div>
+      <div>
+        <div class="card"><h2>Como fazer</h2><ol class="passos">
+          <li>Copie o CNPJ e abra o PGMEI (pede só o CNPJ e o captcha).</li>
+          <li>Em <b>Emitir guia</b>, gere o DAS de ${compBR(comp)} e salve o PDF.</li>
+          <li>Em <b>Consulta extrato/pendências</b>, veja o que está pago e o que está em aberto.</li>
+          <li>Clique em <b>Lançar</b>, informe a situação e anexe o PDF. O cliente vê na hora.</li></ol>
+          <p class="ajuda">O captcha é resolvido pela pessoa da equipe. Quando o Serpro for contratado, estes passos viram automáticos e a tela continua igual para o cliente.</p></div>
+        <div class="card mt"><h2>Histórico</h2>${hist.map(x => `<div class="venc"><div class="o"><b>${esc(x.empresa)}</b><small>${descr(x)}${x.arquivo ? ` · ${esc(x.arquivo.nome)}` : ""}<br>${esc(x.por)} · ${quando(x.em)}</small></div></div>`).join("")}</div>
+      </div>
+    </div>`;
+};
+
 // ---------- Ações ----------
 const acoes = {
   sair() { Auth.sair(); },
@@ -539,7 +598,67 @@ const acoes = {
   resetar() { abrirModal("Restaurar dados", "<p>Voltar todos os dados de demonstração ao início? Notas, lançamentos e pagamentos feitos aqui serão apagados.</p>", `<button class="btn sec" data-fechar>Cancelar</button><button class="btn" data-acao="confirmarReset">Restaurar</button>`, 480); },
   confirmarReset() { Store.reset(); fecharModal(); renderLateral(); render(); toast("Dados de demonstração restaurados."); },
 
-  async sincronizarDAS(d, b) { await comCarregando(b, () => Servicos.receita.consultarDAS(S().empresa.cnpj, ANO)); toast("Situação do DAS atualizada com a Receita (simulado)."); },
+  async sincronizarDAS(d, b) { acoes.pedirAtualizacao(); },
+  pedirAtualizacao() {
+    const s = S(), r = rotina();
+    if (pedidosAbertos().some(x => x.cnpj === s.empresa.cnpj)) return toast("Seu pedido já está com a Regência.");
+    r.solicitacoes.push({ id: Store.novoId(), cnpj: s.empresa.cnpj, empresa: s.empresa.fantasia, em: agoraDemo(), por: Auth.sessao?.nome || "", atendida: false });
+    Store.save(); render(); toast("Pedido enviado. A Regência atualiza seu DAS em até 1 dia útil.");
+  },
+  verAnexo(d) {
+    const das = S().das.find(x => x.competencia === d.c), a = das.arquivo;
+    abrirModal("PDF da guia", `<div class="linhas-valor"><span>Arquivo</span><b>${esc(a.nome)}</b><span>Tamanho</span><b>${(a.tamanho / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} KB</b><span>Competência</span><b>${compBR(das.competencia)}</b></div>
+      ${a.dados ? "" : `<p class="ajuda mt">Arquivo de demonstração: na operação real, aqui abre o PDF que a Regência baixou do PGMEI.</p>`}`,
+      `<button class="btn sec" data-fechar>Fechar</button>${a.dados ? `<a class="btn" href="${a.dados}" download="${esc(a.nome)}">Baixar PDF</a>` : ""}`, 480);
+  },
+  novoRegistro(d) {
+    const s = S(), sel = d.cnpj || s.carteira[0].cnpj;
+    abrirModal("Lançar atualização", `<div class="form">
+      <div class="campo cheio"><label for="rEmp">Empresa</label><select id="rEmp">${s.carteira.map(c => `<option value="${c.cnpj}" ${c.cnpj === sel ? "selected" : ""}>${esc(c.nome)} · ${c.cnpj}</option>`).join("")}</select></div>
+      <div class="campo cheio"><label for="rTipo">O que foi consultado</label><select id="rTipo"><option value="DAS">DAS mensal (PGMEI)</option><option value="DASN">Declaração anual entregue (DASN-SIMEI)</option></select></div>
+      <div class="so-das campo"><label for="rComp">Competência</label><input id="rComp" type="month" value="${COMP_ROTINA}" max="${HOJE_DEMO.slice(0, 7)}"></div>
+      <div class="so-das campo"><label for="rValor">Valor da guia (R$)</label><input id="rValor" type="number" step="0.01" value="86.05"></div>
+      <div class="so-das campo"><label for="rVenc">Vencimento</label><input id="rVenc" type="date" value="${Regras.vencimentoDAS(COMP_ROTINA)}"></div>
+      <div class="so-das campo"><label for="rSit">Situação no PGMEI</label><select id="rSit"><option>Em aberto</option><option>Pago</option></select></div>
+      <div class="so-das so-pago campo cheio" hidden><label for="rPago">Pago em</label><input id="rPago" type="date" value="${HOJE_DEMO}" max="${HOJE_DEMO}"></div>
+      <div class="so-dasn campo" hidden><label for="rAno">Ano declarado</label><input id="rAno" type="number" value="${ANO - 1}"></div>
+      <div class="so-dasn campo" hidden><label for="rRecibo">Número do recibo</label><input id="rRecibo" placeholder="0000.00.00.0000000"></div>
+      <div class="campo cheio"><label for="rArq">PDF da guia ou do recibo</label><input id="rArq" type="file" accept="application/pdf,.pdf"><p class="ajuda">Na demonstração o arquivo fica só neste navegador (até 400 KB).</p></div>
+      <div class="campo cheio"><label for="rObs">Recado para o cliente (opcional)</label><textarea id="rObs" rows="2" placeholder="Ex.: guia de julho em aberto, podemos parcelar"></textarea></div></div>`,
+      `<button class="btn sec" data-fechar>Cancelar</button><button class="btn" data-acao="salvarRegistro">Salvar e publicar para o cliente</button>`, 640);
+    const tipo = () => { const das = $("#rTipo").value === "DAS"; document.querySelectorAll(".so-das").forEach(e => e.hidden = !das); document.querySelectorAll(".so-dasn").forEach(e => e.hidden = das); if (das) $(".so-pago").hidden = $("#rSit").value !== "Pago"; };
+    $("#rTipo").addEventListener("change", tipo); $("#rSit").addEventListener("change", tipo);
+    $("#rComp").addEventListener("change", () => { if ($("#rComp").value) $("#rVenc").value = Regras.vencimentoDAS($("#rComp").value); });
+  },
+  async salvarRegistro(d, b) {
+    const s = S(), r = rotina(), cnpj = $("#rEmp").value, c = s.carteira.find(x => x.cnpj === cnpj), tipo = $("#rTipo").value;
+    const f = $("#rArq").files[0];
+    if (f && f.size > 400 * 1024) return toast("PDF maior que 400 KB: na demonstração, use um arquivo menor.");
+    const dados = f ? await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(f); }) : null;
+    const arquivo = f ? { nome: f.name, tamanho: f.size, dados } : null;
+    const reg = { id: Store.novoId(), cnpj, empresa: c.nome, tipo, arquivo, obs: $("#rObs").value.trim(), por: Auth.sessao?.nome || "Equipe Regência", em: agoraDemo() };
+    if (tipo === "DAS") {
+      const comp = $("#rComp").value, valor = Number($("#rValor").value), venc = $("#rVenc").value, sit = $("#rSit").value, pago = sit === "Pago" ? $("#rPago").value : null;
+      if (!comp || !(valor > 0) || !venc || (sit === "Pago" && !pago)) return toast("Preencha competência, valor, vencimento e data do pagamento.");
+      Object.assign(reg, { competencia: comp, valor, vencimento: venc, situacao: sit, pagoEm: pago });
+      if (cnpj === s.empresa.cnpj) {
+        let das = s.das.find(x => x.competencia === comp);
+        if (!das) { das = { competencia: comp }; s.das.push(das); }
+        Object.assign(das, { valor, vencimento: venc, status: sit === "Pago" ? "Pago" : "Em aberto", dataPagamento: pago, valorPago: pago ? Regras.encargosAtraso(valor, venc, pago).total : null, fonte: "manual" });
+        if (arquivo) das.arquivo = arquivo;
+      }
+    } else {
+      const ano = Number($("#rAno").value), recibo = $("#rRecibo").value.trim();
+      if (!ano || !recibo) return toast("Informe o ano e o número do recibo.");
+      Object.assign(reg, { ano, recibo });
+      if (cnpj === s.empresa.cnpj) { const o = s.obrigacoes.find(x => x.id === "dasn" + ano); if (o) Object.assign(o, { status: "Entregue", entregueEm: HOJE_DEMO, recibo }); }
+      else c.dasn = "Entregue";
+    }
+    r.registros.push(reg);
+    r.solicitacoes.filter(x => x.cnpj === cnpj && !x.atendida).forEach(x => { x.atendida = true; x.atendidaEm = reg.em; });
+    try { Store.save(); } catch { /* sem espaço */ }
+    fecharModal(); renderLateral(); render(); toast(`Atualização de ${c.nome} publicada. O cliente já vê no portal.`);
+  },
 
   gerarDAS(d) {
     const das = S().das.find(x => x.competencia === d.c);
@@ -565,7 +684,7 @@ const acoes = {
     $("#guiaDAS").innerHTML = `<div class="mt"><div class="campo"><label>Linha digitável (código de barras)</label><div class="codigo">${g.linhaDigitavel}</div></div>
       <div class="campo mt"><label>Pix copia e cola</label><div class="codigo">${g.pixCopiaECola}</div></div>
       <div class="acoes mt"><button class="btn sec peq" data-acao="copiar" data-t="${g.pixCopiaECola}">Copiar Pix</button><button class="btn sec peq" data-acao="copiar" data-t="${g.linhaDigitavel}">Copiar código de barras</button><button class="btn sec peq" data-acao="whatsDAS">Enviar no WhatsApp</button></div>
-      <p class="muted" style="font-size:12px">Demonstração: estes códigos são fictícios e não pagam nada. Na versão real, a guia vem do PGMEI pela integração com a Receita.</p></div>`;
+      <p class="muted" style="font-size:12px">Demonstração: estes códigos são fictícios e não pagam nada. Na operação real, vale a guia em PDF que a Regência anexou.</p></div>`;
   },
   marcarPago(d) {
     const das = S().das.find(x => x.competencia === d.c), dp = $("#dataPag")?.value || HOJE_DEMO;

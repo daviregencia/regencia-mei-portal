@@ -314,3 +314,9 @@ th.centro, td.centro { text-align: center; }
 .faq summary::after { content: "+"; position: absolute; right: .2rem; top: .7rem; font-size: 1.2rem; font-weight: 500; color: var(--azul); }
 .faq details[open] summary::after { content: "−"; }
 .faq details p { margin: 0 0 1rem; color: var(--texto); max-width: 75ch; }
+
+/* Atualização manual */
+.passos { margin: 0 0 .8rem; padding-left: 1.2rem; display: grid; gap: .5rem; font-size: .9rem; }
+.passos li::marker { color: var(--azul); font-weight: 800; }
+.topo .sub .st { display: inline-flex; }
+input[type=file] { padding: .5rem; }
