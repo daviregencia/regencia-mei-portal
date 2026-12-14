@@ -210,3 +210,5 @@ body.no-login .app { display: none; }
 .sair { background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 12px; font-weight: 600; margin-top: 10px; width: 100%; }
 .sair:hover { background: rgba(255,255,255,.1); }
 @media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-marca { padding: 32px 24px; } .login-marca h1 { font-size: 32px; } .login-marca ul { display: none; } }
+
+.erro-geral { background: #FEF3F2; color: #B42318; border-bottom: 2px solid #B42318; padding: 12px 18px; font-weight: 600; font-size: 14px; position: relative; z-index: 100; }

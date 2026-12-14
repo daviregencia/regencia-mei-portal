@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Regência MEI - Portal do MEI (protótipo)</title>
   <meta name="claude:search" content="Protótipo navegável de um portal para microempreendedor individual (MEI), com painel de faturamento e limite anual, guias DAS, emissão de nota fiscal de serviço, financeiro, declaração anual e agenda de prazos. Inclui uma visão da contabilidade com a carteira de MEIs. Visual azul e branco, com dados fictícios e integrações simuladas.">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=20261214b">
 </head>
 <body>
   <div class="app">
@@ -15,10 +15,19 @@
       <main class="principal" id="conteudo"></main>
     </div>
   </div>
-  <script src="js/regras.js"></script>
-  <script src="js/dados.js"></script>
-  <script src="js/servicos.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    // Mostra um aviso em vez de tela em branco quando o navegador não roda o portal.
+    window.addEventListener("error", function (e) {
+      if (document.querySelector(".erro-geral")) return;
+      var d = document.createElement("div"); d.className = "erro-geral";
+      d.textContent = "O portal não conseguiu abrir neste navegador. Atualize o navegador ou use o Chrome, o Edge ou o Safari. Detalhe: " + (e.message || "erro desconhecido");
+      document.body.insertBefore(d, document.body.firstChild);
+    });
+  </script>
+  <script src="js/regras.js?v=20261214b"></script>
+  <script src="js/dados.js?v=20261214b"></script>
+  <script src="js/servicos.js?v=20261214b"></script>
+  <script src="js/auth.js?v=20261214b"></script>
+  <script src="js/app.js?v=20261214b"></script>
 </body>
 </html>

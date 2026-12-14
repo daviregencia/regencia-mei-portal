@@ -28,7 +28,7 @@ const Regras = (() => {
   }
 
   function valorDAS(ano, atividades) {
-    const sm = SALARIO_MINIMO[ano] ?? SALARIO_MINIMO[2026];
+    const sm = SALARIO_MINIMO[ano] || SALARIO_MINIMO[2026];
     const inss = Math.round(sm * 0.05 * 100) / 100;
     const icms = atividades.comercio || atividades.industria ? ICMS_FIXO : 0;
     const iss = atividades.servico ? ISS_FIXO : 0;
