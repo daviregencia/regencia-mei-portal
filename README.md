@@ -26,6 +26,16 @@ O login deste protótipo roda só no navegador (hash SHA-256 com sal em `js/auth
 A sessão dura 8 horas ou até fechar a aba; 5 senhas erradas bloqueiam por 30 segundos.
 Na versão real, o login vai para o backend (gov.br ou e-mail + senha com 2 fatores).
 
+## Pacotes
+
+| Pacote | O que inclui | Telas liberadas |
+|---|---|---|
+| SuperMEI Nota | Só a emissão de nota fiscal | Painel, Notas fiscais, Clientes, Perguntas frequentes, Integrações, Meu plano |
+| SuperMEI Gestão | Nota + financeiro + DAS + declaração anual | Tudo do Nota + DAS, Financeiro, Declaração anual, Agenda |
+| SuperMEI Completo | Tudo isso + conta bancária PJ | Tudo do Gestão + Conta PJ |
+
+Preços a definir. Na demonstração a tela **Meu plano** troca o pacote na hora; o que não está no pacote aparece com cadeado e leva à oferta do plano seguinte. A empresa de teste começa no Completo. A regra fica em `PLANOS` (`js/app.js`).
+
 ## O que já existe
 
 | Tela | O que faz |
@@ -38,6 +48,9 @@ Na versão real, o login vai para o backend (gov.br ou e-mail + senha com 2 fato
 | Clientes | Cadastro, faturado por cliente e alerta de concentração de receita |
 | Declaração anual | DASN-SIMEI pré-preenchida, checklist e estimativa do IR da pessoa física (parcela isenta de 32%) |
 | Agenda | Todos os prazos: DAS, DASN, certificado, CND e alvará |
+| Conta PJ (plano Completo) | Saldo, extrato do mês ligado ao financeiro, Pix e boleto, DAS em débito automático (banco parceiro a definir) |
+| Perguntas frequentes | Limite, DAS, atraso, declaração anual, notas, planos, conta e segurança |
+| Meu plano | Os 3 pacotes lado a lado, tabela de comparação e troca de plano |
 | Integrações | Status de Receita, NFS-e, banco, WhatsApp e marketplaces |
 | Carteira (visão Regência) | Todos os MEIs: DAS em atraso, uso do limite, certificado, último acesso, oportunidades de migração para ME |
 

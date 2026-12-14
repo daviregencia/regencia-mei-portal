@@ -80,28 +80,49 @@ function alertas() {
   return lista;
 }
 
+// ---------- Pacotes ----------
+// Três pacotes: cada um libera um conjunto de telas. Os preços ainda serão definidos.
+const BASE = ["painel", "notas", "clientes", "faq", "integracoes", "planos"];
+const PLANOS = {
+  nota: { nome: "Nota", titulo: "SuperMEI Nota", resumo: "Só a emissão de nota fiscal", rotas: [...BASE],
+    itens: ["Emissão de NFS-e no Padrão Nacional", "Cadastro de clientes e serviços", "Bloqueio de serviço fora do CNAE", "Painel com o limite de faturamento", "Envio da nota ao cliente"] },
+  gestao: { nome: "Gestão", titulo: "SuperMEI Gestão", resumo: "Nota + financeiro + DAS + declaração anual", rotas: [...BASE, "das", "financeiro", "declaracao", "agenda"],
+    itens: ["Tudo do plano Nota", "DAS mensal: guia, Pix e comprovante", "Financeiro: entradas, saídas e relatório mensal", "Declaração anual (DASN-SIMEI) pronta para enviar", "Agenda de prazos e alertas"] },
+  completo: { nome: "Completo", titulo: "SuperMEI Completo", resumo: "Tudo isso + conta bancária PJ", rotas: [...BASE, "das", "financeiro", "declaracao", "agenda", "conta"],
+    itens: ["Tudo do plano Gestão", "Conta PJ com Pix e boleto", "Extrato que entra sozinho no financeiro", "DAS pago direto da conta", "Recebimento da nota já conciliado"] },
+};
+const ORDEM_PLANOS = ["nota", "gestao", "completo"];
+const planoAtual = () => PLANOS[S().plano] ? S().plano : "completo";
+const tem = rota => rota === "limite" || PLANOS[planoAtual()].rotas.includes(rota);
+const planoMinimo = rota => ORDEM_PLANOS.find(k => PLANOS[k].rotas.includes(rota));
+const ICO_CADEADO = "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4";
+
 // ---------- Interface base ----------
 const MENU_MEI = [
   ["painel", "Painel", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
   ["das", "DAS", "M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"],
   ["notas", "Notas fiscais", "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"],
   ["financeiro", "Financeiro", "M3 17l6-6 4 4 8-8M14 7h7v7"],
+  ["conta", "Conta PJ", "M3 10h18M5 10V20M9 10v10M15 10v10M19 10v10M2 21h20M12 2 2 7h20z"],
   ["declaracao", "Declaração anual", "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"],
   ["agenda", "Agenda", "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"],
   ["clientes", "Clientes", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],
+  ["faq", "Perguntas frequentes", "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"],
   ["integracoes", "Integrações", "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"],
+  ["planos", "Meu plano", "M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.4-6.2 3.4 1.3-7L2 9.4l7-.9z"],
 ];
 const MENU_REG = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"]];
 
-const SECOES = { painel: "MEI", clientes: "Cadastros", integracoes: "Sistema", carteira: "Carteira" };
+const SECOES = { painel: "MEI", clientes: "Cadastros", faq: "Ajuda", integracoes: "Sistema", carteira: "Carteira" };
 const ICO_RESTAURAR = "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", ICO_SAIR = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9";
 function renderLateral() {
   const s = S(), menu = s.perfil === "mei" ? MENU_MEI : MENU_REG;
-  const atraso = s.das.filter(d => statusDAS(d).vencido).length;
-  const itens = menu.map(([r, t, p]) => `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}">${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}</a>`).join("");
+  const atraso = tem("das") ? s.das.filter(d => statusDAS(d).vencido).length : 0;
+  const itens = menu.map(([r, t, p]) => { const livre = s.perfil !== "mei" || tem(r);
+    return `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}" class="${livre ? "" : "bloqueado"}" ${livre ? "" : `title="Disponível no plano ${PLANOS[planoMinimo(r)].nome}"`}>${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}${livre ? "" : `<span class="cadeado">${ico(ICO_CADEADO)}</span>`}</a>`; }).join("");
   $("#lateral").innerHTML = `
     <img class="logo so-claro" src="assets/supermei-logo.svg" alt="SuperMEI"><img class="logo so-escuro" src="assets/supermei-logo-claro.svg" alt="SuperMEI">
-    <div class="produto"><span class="st atencao">Demonstração</span></div>
+    <div class="produto"><span class="st atencao">Demonstração</span>${s.perfil === "mei" ? `<a class="st info" href="#planos">Plano ${PLANOS[planoAtual()].nome}</a>` : ""}</div>
     <nav class="menu">${itens}
       ${s.perfil === "mei" ? "" : `<p class="menu-secao">Sistema</p>`}
       <button data-acao="resetar">${ico(ICO_RESTAURAR)}<span>Restaurar dados</span></button>
@@ -174,15 +195,15 @@ telas.painel = () => {
   const proj = Regras.projecaoAnual(fat.porMes, HOJE), mes = resumoMes(HOJE_DEMO.slice(0, 7));
   const abertos = s.das.filter(d => d.status !== "Pago"), vencidos = abertos.filter(d => statusDAS(d).vencido);
   const prox = abertos.filter(d => !statusDAS(d).vencido).sort((a, b) => a.vencimento.localeCompare(b.vencimento))[0];
-  const al = alertas(), ag = agenda().slice(0, 6);
+  const al = alertas().filter(a => tem(a.rota)), ag = agenda().slice(0, 6);
   const nivelSit = { ok: "ok", atencao: "atencao", urgente: "urgente" }[sit.nivel];
   return topo(`Olá, <b>${esc(s.empresa.dono.split(" ")[0])}</b>`, `${esc(s.empresa.fantasia)} · ${dataBR(HOJE_DEMO)}`,
-      `<button class="btn" data-acao="emitirNota">+ Emitir nota</button><a class="btn sec" href="#das">Pagar DAS</a>`) +
+      `<button class="btn" data-acao="emitirNota">+ Emitir nota</button>${tem("das") ? `<a class="btn sec" href="#das">Pagar DAS</a>` : ""}`) +
     `<div class="grade g4">
       ${kpi(`Faturado em ${ANO}`, brl0(fat.total), `${pct(fat.total / lim)} do limite de ${brl0(lim)}`, true)}
       ${kpi("Ainda pode faturar", brl0(Math.max(lim - fat.total, 0)), `até 31/12 sem passar do limite`)}
-      ${kpi("DAS", vencidos.length ? `<span style="color:var(--vermelho)">${vencidos.length} em atraso</span>` : "Em dia", prox ? `Próximo: ${brl(prox.valor)} em ${dataBR(prox.vencimento)}` : "Nenhuma guia em aberto")}
-      ${kpi(`Resultado de ${MESES_LONGOS[HOJE.getMonth()]}`, brl0(mes.resultado), `Entrou ${brl0(mes.receitas)} · saiu ${brl0(mes.despesas)}`)}
+      ${!tem("das") ? kpi("Notas no ano", String(s.notas.filter(n => n.status === "Autorizada" && n.data.startsWith(ANO)).length), `${s.notas.filter(n => n.status === "Autorizada" && n.data.startsWith(HOJE_DEMO.slice(0, 7))).length} em ${MESES_LONGOS[HOJE.getMonth()]}`) : kpi("DAS", vencidos.length ? `<span style="color:var(--vermelho)">${vencidos.length} em atraso</span>` : "Em dia", prox ? `Próximo: ${brl(prox.valor)} em ${dataBR(prox.vencimento)}` : "Nenhuma guia em aberto")}
+      ${tem("financeiro") ? kpi(`Resultado de ${MESES_LONGOS[HOJE.getMonth()]}`, brl0(mes.resultado), `Entrou ${brl0(mes.receitas)} · saiu ${brl0(mes.despesas)}`) : kpi(`Faturado em ${MESES_LONGOS[HOJE.getMonth()]}`, brl0(fat.porMes[HOJE.getMonth()]), "faturamento do mês até hoje")}
     </div>
     ${al.length ? `<div class="card mt"><h2>O que precisa da sua atenção <small>${al.length} ${al.length > 1 ? "itens" : "item"}</small></h2>${al.map(cartaoAlerta).join("")}</div>` : ""}
     <div class="grade g2 mt">
@@ -192,9 +213,9 @@ telas.painel = () => {
         <div class="grade g3 mt" style="gap:10px">${[["Faturado", brl0(fat.total)], ["Disponível", brl0(Math.max(lim - fat.total, 0))], ["Projeção do ano", brl0(proj.projecao)]].map(([t, v]) => `<div class="caixa"><div class="muted" style="font-size:12px">${t}</div><b class="forte" style="font-size:17px">${v}</b></div>`).join("")}</div>
         ${proj.projecao > lim * 0.9 ? `<div class="caixa mt"><b>Planejamento para ${ANO + 1}:</b> se o faturamento crescer, vale simular a passagem para Microempresa no Simples Nacional. Com fator R, serviços de fotografia podem pagar a partir de 6% sobre a receita. <a href="#" data-acao="simularME">Simular com a Regência</a></div>` : ""}
       </div>
-      <div class="card"><h2>Próximos vencimentos <a class="btn sec peq" href="#agenda">Ver agenda</a></h2>
+      ${!tem("agenda") ? cartaoUpgrade("agenda") : `<div class="card"><h2>Próximos vencimentos <a class="btn sec peq" href="#agenda">Ver agenda</a></h2>
         ${ag.map(i => { const d = Regras.parse(i.data); return `<div class="venc"><div class="dia"><b>${Regras.pad(d.getDate())}</b><small>${MESES[d.getMonth()]}${d.getFullYear() !== ANO ? "/" + String(d.getFullYear()).slice(2) : ""}</small></div><div class="o"><b>${esc(i.titulo)}</b><small>${esc(i.detalhe)}</small></div>${i.nivel !== "info" ? `<span class="st ${i.nivel}">${i.nivel === "urgente" ? "! Urgente" : "Atenção"}</span>` : ""}</div>`; }).join("")}
-      </div>
+      </div>`}
     </div>
     <div class="card mt"><h2>Faturamento por mês em ${ANO} <small>notas autorizadas + receitas sem nota</small></h2>${graficoMensal(fat.porMes)}</div>`;
 };
@@ -356,6 +377,116 @@ telas.integracoes = () => {
     </div>`;
 };
 
+function cartaoUpgrade(rota) {
+  const k = planoMinimo(rota), pl = PLANOS[k];
+  return `<div class="card upgrade"><span class="st info">Plano ${pl.nome}</span><h2>DAS, prazos e financeiro no mesmo lugar</h2>
+    <p class="muted">O seu plano cobre a emissão de notas. No ${pl.titulo} o portal também gera o DAS, avisa os vencimentos, organiza o financeiro e prepara a declaração anual.</p>
+    <ul class="lista-ok">${pl.itens.slice(1, 5).map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+    <a class="btn" href="#planos">Conhecer os planos</a></div>`;
+}
+
+const NOMES_ROTA = Object.fromEntries(MENU_MEI.map(([r, t]) => [r, t]));
+const DESCR_ROTA = {
+  das: "Guia do DAS todo mês, com Pix e código de barras, aviso antes do vencimento e comprovante guardado.",
+  financeiro: "Entradas e saídas do MEI, separadas das contas pessoais, com relatório mensal de receitas brutas.",
+  declaracao: "Declaração anual (DASN-SIMEI) montada a partir das notas e lançamentos do ano, pronta para enviar.",
+  agenda: "Todos os prazos do MEI num lugar só: DAS, declaração, certificado, certidões e alvará.",
+  conta: "Conta bancária PJ com Pix e boleto. O extrato entra sozinho no financeiro e o DAS sai direto da conta.",
+};
+telas.bloqueado = rota => {
+  const k = planoMinimo(rota), pl = PLANOS[k];
+  return topo(NOMES_ROTA[rota], `Disponível a partir do plano ${pl.titulo}`) +
+    `<div class="card upgrade" style="max-width:720px"><span class="st info">${ico(ICO_CADEADO)} Não incluído no seu plano</span>
+      <h2>${esc(NOMES_ROTA[rota])}</h2><p>${esc(DESCR_ROTA[rota] || "")}</p>
+      <ul class="lista-ok">${pl.itens.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+      <div class="acoes"><a class="btn" href="#planos">Ver os planos</a><button class="btn sec" data-acao="mudarPlano" data-v="${k}">Mudar para o ${pl.titulo} (demonstração)</button></div></div>`;
+};
+
+telas.planos = () => {
+  const atual = planoAtual();
+  const recursos = [
+    ["Emissão de NFS-e e cadastro de clientes", "nota"], ["Painel com limite de faturamento", "nota"], ["Perguntas frequentes e suporte", "nota"],
+    ["DAS mensal com Pix e comprovante", "gestao"], ["Agenda de prazos e alertas", "gestao"], ["Financeiro e relatório mensal", "gestao"], ["Declaração anual (DASN-SIMEI)", "gestao"],
+    ["Conta PJ com Pix e boleto", "completo"], ["Extrato conciliado automaticamente", "completo"], ["DAS pago direto da conta", "completo"],
+  ];
+  const nivel = k => ORDEM_PLANOS.indexOf(k);
+  return topo("Planos do SuperMEI", "Três pacotes, do básico ao completo. Os preços ainda serão definidos.") +
+    `<div class="grade g3 planos">${ORDEM_PLANOS.map(k => { const pl = PLANOS[k], eh = k === atual;
+      return `<div class="card plano ${eh ? "atual" : ""} ${k === "gestao" ? "recomendado" : ""}">
+        ${k === "gestao" ? `<span class="faixa-rec">Mais indicado</span>` : ""}
+        <div class="rot">${pl.titulo}</div><h2>${esc(pl.resumo)}</h2>
+        <div class="preco">R$ --<small>/mês</small></div><p class="muted" style="margin:0 0 1rem;font-size:.82rem">preço a definir</p>
+        <ul class="lista-ok">${pl.itens.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+        ${eh ? `<button class="btn sec" disabled>Seu plano atual</button>` : `<button class="btn ${nivel(k) > nivel(atual) ? "" : "sec"}" data-acao="mudarPlano" data-v="${k}">${nivel(k) > nivel(atual) ? "Assinar" : "Mudar para"} o ${pl.nome}</button>`}
+      </div>`; }).join("")}</div>
+    <div class="card mt"><h2>Compare os planos</h2><div class="tabela-rol"><table><thead><tr><th>Recurso</th>${ORDEM_PLANOS.map(k => `<th class="centro">${PLANOS[k].nome}</th>`).join("")}</tr></thead>
+      <tbody>${recursos.map(([t, min]) => `<tr><td>${t}</td>${ORDEM_PLANOS.map(k => `<td class="centro">${nivel(k) >= nivel(min) ? `<span class="st ok">✓</span>` : `<span class="muted">-</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="ajuda" style="margin-top:.8rem">Na demonstração a troca de plano é imediata e serve para ver o que cada pacote mostra. Contratação, cobrança e conta bancária dependem de parceiros ainda a definir.</p></div>`;
+};
+
+telas.conta = () => {
+  const s = S(), mesAtual = HOJE_DEMO.slice(0, 7);
+  const meses = [10, 11, 12].map(m => `${ANO}-${Regras.pad(m)}`);
+  const saldo = 1850 + meses.reduce((t, m) => t + resumoMes(m).resultado, 0);
+  const mov = resumoMes(mesAtual).mov.slice(0, 10), r = resumoMes(mesAtual);
+  const das = s.das.find(d => d.status !== "Pago" && !statusDAS(d).vencido);
+  return topo("Conta PJ", "Conta bancária do MEI, ligada às notas, ao DAS e ao financeiro",
+      `<button class="btn" data-acao="contaPix">Pix</button><button class="btn sec" data-acao="contaBoleto">Cobrar com boleto</button>`) +
+    `<div class="grade g4">
+      ${kpi("Saldo disponível", brl(saldo), "conta de demonstração", true)}
+      ${kpi(`Entrou em ${MESES_LONGOS[HOJE.getMonth()]}`, brl0(r.receitas), "Pix, boletos e transferências")}
+      ${kpi(`Saiu em ${MESES_LONGOS[HOJE.getMonth()]}`, brl0(r.despesas + r.retiradas), "contas, compras e retiradas")}
+      ${kpi("Próximo DAS", das ? brl(das.valor) : "-", das ? `débito em ${dataBR(das.vencimento)}` : "nenhum em aberto")}
+    </div>
+    <div class="grade g2 mt">
+      <div class="card"><h2>Extrato de ${MESES_LONGOS[HOJE.getMonth()]} <small>cada linha já entra no financeiro</small></h2>
+        <div class="tabela-rol"><table><thead><tr><th>Data</th><th>Descrição</th><th class="num">Valor</th></tr></thead><tbody>
+        ${mov.map(m => `<tr><td>${dataBR(m.data)}</td><td><b>${esc(m.descricao)}</b><br><small class="muted">${esc(m.categoria)}</small></td><td class="num" style="color:${m.valor < 0 ? "var(--vermelho)" : "var(--verde)"}">${m.valor < 0 ? "- " : "+ "}${brl(Math.abs(m.valor))}</td></tr>`).join("") || `<tr><td colspan="3" class="vazio">Sem movimentos no mês</td></tr>`}
+        </tbody></table></div></div>
+      <div>
+        <div class="card"><h2>Dados da conta</h2><div class="linhas-valor">
+          <span>Titular</span><b>${esc(s.empresa.razao || s.empresa.fantasia)}</b>
+          <span>Chave Pix (CNPJ)</span><b>${s.empresa.cnpj}</b>
+          <span>Banco</span><b>Parceiro a definir</b>
+          <span>Agência / conta</span><b>0001 / 000000-0</b></div></div>
+        <div class="card mt"><h2>Automático</h2>
+          <div class="alerta info"><span class="ic">✓</span><div class="txt"><b>DAS em débito automático</b>A guia do mês é paga no vencimento, com o saldo da conta.</div></div>
+          <div class="alerta info"><span class="ic">✓</span><div class="txt"><b>Nota paga, nota baixada</b>Quando o cliente paga o Pix ou boleto da nota, ela aparece como recebida.</div></div>
+          <div class="alerta info"><span class="ic">✓</span><div class="txt"><b>Separação do pessoal</b>Retiradas para a pessoa física ficam marcadas como retirada do dono.</div></div>
+        </div>
+      </div>
+    </div>`;
+};
+
+const FAQ = [
+  ["Sobre o MEI", [
+    ["Quanto o MEI pode faturar por ano?", `Até ${brl0(Regras.LIMITE_ANUAL)} por ano. No ano em que o MEI foi aberto, o limite é proporcional: ${brl0(Regras.LIMITE_MENSAL)} por mês de atividade. O painel mostra quanto você já usou e quanto ainda pode faturar.`],
+    ["E se eu passar do limite?", "Se passar até 20% (até R$ 97.200), você continua MEI até dezembro, paga um DAS complementar sobre o excesso e vira Microempresa a partir de janeiro. Se passar mais de 20%, o desenquadramento volta para janeiro do mesmo ano e os impostos são recalculados como Microempresa. Fale com a Regência antes de chegar lá."],
+    ["Quanto custa o DAS?", `É um valor fixo por mês: 5% do salário mínimo para o INSS (${brl(Regras.valorDAS(2026, {}).inss)} em 2026), mais R$ 1 de ICMS para comércio e indústria e R$ 5 de ISS para serviços. Não depende de quanto você faturou.`],
+    ["Quando vence o DAS e o que acontece se atrasar?", "Vence no dia 20 do mês seguinte. Em atraso, tem multa de 0,33% por dia (até 20%) e juros pela Selic. Com DAS em aberto, os meses não contam para aposentadoria e auxílios do INSS, e o MEI pode ser cobrado na dívida ativa."],
+    ["O que é a declaração anual (DASN-SIMEI)?", "É a declaração do faturamento do ano anterior, entregue todo ano até 31 de maio, mesmo sem faturamento. Atrasar gera multa. O portal monta a declaração com as notas e receitas lançadas."],
+    ["O MEI pode ter funcionário?", "Pode ter um empregado, que receba o salário mínimo ou o piso da categoria. Nesse caso também há FGTS, INSS do empregado e eSocial, que a Regência pode cuidar."],
+  ]],
+  ["Notas fiscais", [
+    ["Preciso emitir nota para todo cliente?", "Para empresas (CNPJ), sim. Para pessoa física, a nota é opcional, mas emitir ajuda a comprovar o faturamento e a renda."],
+    ["Que nota o MEI de serviço emite?", "A NFS-e no Padrão Nacional, que é obrigatória para o MEI. O portal emite direto no Emissor Nacional e envia o PDF e o XML ao cliente."],
+    ["Por que o portal bloqueou um serviço?", "O MEI só pode emitir nota de atividades que estão no CNPJ (CNAE). Se precisar de outra atividade, a Regência ajuda a incluir, quando ela é permitida para MEI."],
+    ["Como cancelo uma nota?", "Na tela de Notas fiscais, abra a nota e use Cancelar, informando o motivo. Depois do prazo do Emissor Nacional, o cancelamento passa a depender de análise do município."],
+  ]],
+  ["Planos e conta", [
+    ["O que cada plano inclui?", "Nota: emissão de nota fiscal. Gestão: nota, financeiro, DAS e declaração anual. Completo: tudo isso e a conta bancária PJ. A tela Meu plano mostra a comparação completa."],
+    ["Posso trocar de plano?", "Sim. Ao subir de plano, as telas novas aparecem na hora, com os dados que você já tem. Ao descer, os dados ficam guardados e voltam se você subir de novo."],
+    ["A conta PJ é obrigatória?", "Não. Ela vem só no plano Completo. Quem já tem conta em outro banco pode usar o plano Gestão e lançar os movimentos, ou conectar o extrato quando a integração bancária estiver pronta."],
+  ]],
+  ["Segurança e atendimento", [
+    ["Quem acessa meus dados?", "Você e a equipe da Regência que atende o seu MEI. Para falar com a Receita em seu nome, a Regência usa uma procuração eletrônica que você mesmo autoriza no e-CAC e pode cancelar quando quiser."],
+    ["Como falo com um contador?", "Pelo WhatsApp da Regência ou pelos alertas do portal, que já levam ao assunto certo. Em mudanças maiores, como passar para Microempresa, a Regência faz o planejamento com você."],
+  ]],
+];
+telas.faq = () => topo("Perguntas frequentes", "Respostas rápidas sobre o MEI, as notas, os planos e o portal") +
+  `<div class="faq">${FAQ.map(([grupo, qs]) => `<div class="card"><h2>${grupo}</h2>${qs.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div>`).join("")}
+  <div class="caixa">Não achou a resposta? Fale com a Regência pelo WhatsApp. As regras acima valem para 2026 e podem mudar.</div></div>`;
+
 // ---------- Tela da Regência ----------
 telas.carteira = () => {
   const s = S(), fat = faturamento().total;
@@ -398,6 +529,9 @@ telas.carteira = () => {
 // ---------- Ações ----------
 const acoes = {
   sair() { Auth.sair(); },
+  mudarPlano(d) { S().plano = d.v; Store.save(); renderLateral(); toast(`Plano ${PLANOS[d.v].titulo} ativado (demonstração).`); if (!tem(location.hash.replace(/^#\/?/, ""))) location.hash = "#planos"; render(); },
+  contaPix() { toast("Pix pela conta PJ: disponível quando o banco parceiro for definido (simulado)."); },
+  contaBoleto() { toast("Boleto de cobrança ligado à nota: disponível com o banco parceiro (simulado)."); },
   perfil(d) { if (d.v === "regencia" && Auth.sessao?.perfil !== "regencia") return; S().perfil = d.v; Store.save(); renderLateral(); location.hash = d.v === "mei" ? "#painel" : "#carteira"; render(); },
   abrirMEI() { acoes.perfil({ v: "mei" }); },
   filtroNotas(d) { ui[d.campo] = d.v; render(); },
@@ -572,7 +706,7 @@ function render() {
   if (rota === "limite") { rota = "painel"; ancora = "limite"; }
   const validas = s.perfil === "mei" ? MENU_MEI.map(m => m[0]) : MENU_REG.map(m => m[0]);
   if (!validas.includes(rota)) rota = validas[0];
-  $("#conteudo").innerHTML = telas[rota]();
+  $("#conteudo").innerHTML = s.perfil === "mei" && !tem(rota) ? telas.bloqueado(rota) : telas[rota]();
   document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("ativo", a.dataset.rota === rota));
   if (ancora) document.getElementById(ancora)?.scrollIntoView({ behavior: "smooth" });
   else window.scrollTo(0, 0);
