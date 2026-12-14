@@ -51,7 +51,7 @@ js/dados.js        dados de demonstração + armazenamento local
 js/servicos.js     camada de integrações (hoje simulada; mesmas assinaturas da versão real)
 js/auth.js         login de demonstração e sessão
 js/app.js          telas, ações e roteamento
-assets/           logos da Regência
+assets/           logo, símbolo e ícone do GeraNota Fiscal
 ```
 
 Valores legais (limite de R$ 81 mil, salário mínimo, ISS/ICMS fixos) ficam só em `js/regras.js`.

@@ -100,7 +100,7 @@ function renderLateral() {
   const atraso = s.das.filter(d => statusDAS(d).vencido).length;
   const itens = menu.map(([r, t, p]) => `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}">${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}</a>`).join("");
   $("#lateral").innerHTML = `
-    <img class="logo" src="assets/logo_azul.png" alt="Regência Contabilidade">
+    <img class="logo" src="assets/logo-geranota.png" alt="GeraNota Fiscal">
     <div class="produto">Portal do MEI <span class="st atencao">Demonstração</span></div>
     <nav class="menu">${itens}
       ${s.perfil === "mei" ? "" : `<p class="menu-secao">Sistema</p>`}

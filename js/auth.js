@@ -78,7 +78,7 @@ const Auth = (() => {
     el.className = "login";
     el.innerHTML = `
       <form class="login-cartao" id="formLogin" novalidate>
-        <img class="logo" src="assets/logo_azul.png" alt="Regência Contabilidade">
+        <img class="logo" src="assets/logo-geranota.png" alt="GeraNota Fiscal">
         <div class="produto">Portal do MEI <span class="st atencao">Demonstração</span></div>
         <h2>Entrar</h2>
         <p>DAS, notas fiscais e prazos do seu MEI. Entre com o CNPJ da empresa ou o e-mail da equipe.</p>
