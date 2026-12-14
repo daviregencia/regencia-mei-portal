@@ -1,6 +1,6 @@
 # SuperMEI - portal do MEI (protótipo)
 
-Protótipo navegável do produto para MEI da Regência Contabilidade, com o design do GeraNota Fiscal.
+Protótipo navegável do produto para MEI da Regência Contabilidade, com o layout do GeraNota e a identidade SuperMEI.
 Dados **fictícios** e integrações **simuladas**. Data de referência fixa: 14/12/2026 (`HOJE_DEMO` em `js/dados.js`).
 
 ## Como abrir
@@ -45,7 +45,7 @@ Na versão real, o login vai para o backend (gov.br ou e-mail + senha com 2 fato
 
 ```
 index.html
-css/app.css        design do GeraNota Fiscal (verde-petróleo #015F54, Inter, modo escuro)
+css/app.css        layout do GeraNota com as cores do SuperMEI (violeta #4B2BE0, amarelo #FFC633, Sora, modo escuro)
 js/regras.js       regras do MEI: limite, valor e vencimento do DAS, multa/juros, alertas
 js/dados.js        dados de demonstração + armazenamento local
 js/servicos.js     camada de integrações (hoje simulada; mesmas assinaturas da versão real)
