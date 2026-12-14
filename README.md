@@ -60,7 +60,7 @@ Na demonstração tudo fica no navegador (PDF até 400 KB). Para usar com client
 | Declaração anual | DASN-SIMEI pré-preenchida, checklist e estimativa do IR da pessoa física (parcela isenta de 32%) |
 | Agenda | Todos os prazos: DAS, DASN, certificado, CND e alvará |
 | Conta PJ (plano Completo) | Saldo, extrato do mês ligado ao financeiro, Pix e boleto, DAS em débito automático (banco parceiro a definir) |
-| Perguntas frequentes | Limite, DAS, atraso, declaração anual, notas, planos, conta e segurança |
+| Perguntas frequentes | Limite, DAS, atraso, declaração anual, notas, planos, conta e segurança dos dados |
 | Meu plano | Os 3 pacotes lado a lado, tabela de comparação e troca de plano |
 | Integrações | Status de Receita, NFS-e, banco, WhatsApp e marketplaces |
 | Atualizar MEIs (visão da equipe) | Rotina mensal manual: pedidos dos clientes, quem falta atualizar, lançamento de DAS e DASN com PDF, histórico |

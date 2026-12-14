@@ -503,9 +503,8 @@ const FAQ = [
     ["Posso trocar de plano?", "Sim. Ao subir de plano, as telas novas aparecem na hora, com os dados que você já tem. Ao descer, os dados ficam guardados e voltam se você subir de novo."],
     ["A conta PJ é obrigatória?", "Não. Ela vem só no plano Completo. Quem já tem conta em outro banco pode usar o plano Gestão e lançar os movimentos, ou conectar o extrato quando a integração bancária estiver pronta."],
   ]],
-  ["Segurança e atendimento", [
+  ["Segurança", [
     ["Quem acessa meus dados?", "Você e a equipe SuperMEI que atende o seu MEI. Para falar com a Receita em seu nome, a equipe SuperMEI usa uma procuração eletrônica que você mesmo autoriza no e-CAC e pode cancelar quando quiser."],
-    ["Como falo com um contador?", "Pelo WhatsApp do SuperMEI ou pelos alertas do portal, que já levam ao assunto certo. Em mudanças maiores, como passar para Microempresa, a equipe SuperMEI faz o planejamento com você."],
   ]],
 ];
 telas.faq = () => topo("Perguntas frequentes", "Respostas rápidas sobre o MEI, as notas, os planos e o portal") +
