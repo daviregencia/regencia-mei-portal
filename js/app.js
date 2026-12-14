@@ -8,7 +8,7 @@ const dataBR = s => s ? s.split("-").reverse().join("/") : "";
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const compBR = c => { const [a, m] = c.split("-"); return `${MESES_LONGOS[+m - 1]}/${a}`; };
-const ico = p => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+const ico = p => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
 
 const HOJE = Regras.parse(HOJE_DEMO);
 const ANO = HOJE.getFullYear();
@@ -86,24 +86,31 @@ const MENU_MEI = [
   ["das", "DAS", "M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"],
   ["notas", "Notas fiscais", "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"],
   ["financeiro", "Financeiro", "M3 17l6-6 4 4 8-8M14 7h7v7"],
-  ["clientes", "Clientes", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],
   ["declaracao", "Declaração anual", "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"],
   ["agenda", "Agenda", "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"],
+  ["clientes", "Clientes", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"],
   ["integracoes", "Integrações", "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"],
 ];
 const MENU_REG = [["carteira", "Carteira de MEIs", "M2 7h20v14H2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"]];
 
+const SECOES = { painel: "MEI", clientes: "Cadastros", integracoes: "Sistema", carteira: "Carteira" };
+const ICO_RESTAURAR = "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", ICO_SAIR = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9";
 function renderLateral() {
   const s = S(), menu = s.perfil === "mei" ? MENU_MEI : MENU_REG;
   const atraso = s.das.filter(d => statusDAS(d).vencido).length;
+  const itens = menu.map(([r, t, p]) => `${SECOES[r] ? `<p class="menu-secao">${SECOES[r]}</p>` : ""}<a href="#${r}" data-rota="${r}">${ico(p)}<span>${t}</span>${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}</a>`).join("");
   $("#lateral").innerHTML = `
-    <img class="logo" src="assets/logo_branco_lilas.png" alt="Regência Contabilidade">
-    <div class="produto">Portal do MEI</div>
-    <nav class="menu">${menu.map(([r, t, p]) => `<a href="#${r}" data-rota="${r}">${ico(p)}${t}${r === "das" && atraso ? `<span class="contador">${atraso}</span>` : ""}</a>`).join("")}</nav>
+    <img class="logo" src="assets/logo_azul.png" alt="Regência Contabilidade">
+    <div class="produto">Portal do MEI <span class="st atencao">Demonstração</span></div>
+    <nav class="menu">${itens}
+      ${s.perfil === "mei" ? "" : `<p class="menu-secao">Sistema</p>`}
+      <button data-acao="resetar">${ico(ICO_RESTAURAR)}<span>Restaurar dados</span></button>
+      <button data-acao="sair">${ico(ICO_SAIR)}<span>Sair</span></button>
+    </nav>
     <div class="perfil">
-      ${s.perfil === "mei" ? `<b style="color:#fff">${esc(s.empresa.fantasia)}</b><br>CNPJ ${s.empresa.cnpj}` : `<b style="color:#fff">Equipe Regência</b><br>Departamento MEI`}
+      ${s.perfil === "mei" ? `<b>${esc(s.empresa.fantasia)}</b><br>CNPJ ${s.empresa.cnpj}` : `<b>Equipe Regência</b><br>Departamento MEI`}<br>
+      ${esc(Auth.sessao?.nome || "")} · dados fictícios, referência ${dataBR(HOJE_DEMO)}
       ${Auth.sessao?.perfil === "regencia" ? `<div class="alternar"><button data-acao="perfil" data-v="mei" class="${s.perfil === "mei" ? "ativo" : ""}">Visão MEI</button><button data-acao="perfil" data-v="regencia" class="${s.perfil === "regencia" ? "ativo" : ""}">Regência</button></div>` : ""}
-      <button class="sair" data-acao="sair">Sair (${esc(Auth.sessao?.nome || "")})</button>
     </div>`;
 }
 
@@ -136,16 +143,16 @@ function graficoMensal(porMes) {
   const y = v => base - (v / max) * (base - topoY);
   const mesAtual = HOJE.getMonth();
   let g = "";
-  [0, 2500, 5000, 7500].forEach(v => { if (v <= max) g += `<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E6E9ED"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="10" fill="#6E7782" text-anchor="end">${v ? (v / 1000).toLocaleString("pt-BR") + " mil" : "0"}</text>`; });
+  [0, 2500, 5000, 7500].forEach(v => { if (v <= max) g += `<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--grade)"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="10" style="fill:var(--secao)" text-anchor="end">${v ? (v / 1000).toLocaleString("pt-BR") + " mil" : "0"}</text>`; });
   porMes.forEach((v, i) => {
     const bx = x0 + i * larg + larg * 0.18, bw = larg * 0.64, parcial = i === mesAtual, futuro = i > mesAtual;
-    if (!futuro) g += `<rect x="${bx}" y="${y(v)}" width="${bw}" height="${base - y(v)}" rx="3" fill="${parcial ? "#0A5590" : "#014070"}" ${parcial ? 'opacity=".55"' : ""}><title>${MESES_LONGOS[i]}: ${brl(v)}</title></rect>`;
-    if (!futuro && v) g += `<text x="${bx + bw / 2}" y="${y(v) - 5}" font-size="9.5" font-weight="700" fill="#012A4A" text-anchor="middle">${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</text>`;
-    g += `<text x="${bx + bw / 2}" y="${base + 16}" font-size="10.5" fill="#6E7782" font-weight="600" text-anchor="middle">${MESES[i]}${parcial ? "*" : ""}</text>`;
+    if (!futuro) g += `<rect x="${bx}" y="${y(v)}" width="${bw}" height="${base - y(v)}" rx="3" style="fill:var(--azul)" ${parcial ? 'opacity=".45"' : ""}><title>${MESES_LONGOS[i]}: ${brl(v)}</title></rect>`;
+    if (!futuro && v) g += `<text x="${bx + bw / 2}" y="${y(v) - 5}" font-size="9.5" font-weight="700" style="fill:var(--titulo)" text-anchor="middle">${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</text>`;
+    g += `<text x="${bx + bw / 2}" y="${base + 16}" font-size="10.5" style="fill:var(--secao)" font-weight="600" text-anchor="middle">${MESES[i]}${parcial ? "*" : ""}</text>`;
   });
   const yl = y(Regras.LIMITE_MENSAL);
-  g += `<line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" stroke="#B54708" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  return `<div class="grafico"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento por mês">${g}</svg></div><div class="legenda"><span><i style="background:#014070"></i>Faturado (em mil R$)</span><span><i style="background:#0A5590;opacity:.55"></i>* mês em andamento</span><span><i style="background:repeating-linear-gradient(90deg,#B54708 0 4px,transparent 4px 7px);height:2px;vertical-align:3px"></i>Média mensal do limite: ${brl0(Regras.LIMITE_MENSAL)}</span></div>`;
+  g += `<line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" style="stroke:var(--pendente)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  return `<div class="grafico"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento por mês">${g}</svg></div><div class="legenda"><span><i style="background:var(--azul)"></i>Faturado (em mil R$)</span><span><i style="background:var(--azul);opacity:.45"></i>* mês em andamento</span><span><i style="background:repeating-linear-gradient(90deg,var(--pendente) 0 4px,transparent 4px 7px);height:2px;vertical-align:3px"></i>Média mensal do limite: ${brl0(Regras.LIMITE_MENSAL)}</span></div>`;
 }
 
 function barraLimite(total, lim, projecao) {
@@ -156,7 +163,7 @@ function barraLimite(total, lim, projecao) {
     <div class="uso" style="width:${w(total)}%"></div>${marcas}
     <div class="seta" style="left:${w(total)}%">hoje ${pct(total / lim)}</div>
   </div>
-  <div class="legenda"><span><i style="background:#014070"></i>Faturado até hoje: ${brl(total)} (100% = ${brl0(lim)})</span><span><i style="background:repeating-linear-gradient(45deg,#B9C0C8 0 3px,#dfe3e8 3px 6px)"></i>Projeção do ano: ${brl0(projecao)}</span></div>`;
+  <div class="legenda"><span><i style="background:var(--azul)"></i>Faturado até hoje: ${brl(total)} (100% = ${brl0(lim)})</span><span><i style="background:repeating-linear-gradient(45deg,var(--borda-forte) 0 3px,var(--fundo-suave) 3px 6px)"></i>Projeção do ano: ${brl0(projecao)}</span></div>`;
 }
 
 // ---------- Telas do MEI ----------
@@ -271,7 +278,7 @@ telas.financeiro = () => {
           <td class="num" style="color:${m.valor < 0 ? "var(--vermelho)" : "var(--verde)"};font-weight:700">${m.valor < 0 ? "− " : "+ "}${brl(Math.abs(m.valor))}</td>
           <td>${m.id ? `<button class="btn sec peq" data-acao="excluirLancamento" data-id="${m.id}" title="Excluir">×</button>` : ""}</td></tr>`).join("") : `<tr><td colspan="5" class="vazio">Sem movimentos neste mês.</td></tr>`}</tbody></table></div></div>
       <div class="card"><h2>Para onde foi o dinheiro em ${ANO}</h2>
-        ${cats.map(([c, v]) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(c)}</b><span>${brl0(v)}</span></div><div style="height:8px;background:var(--fundo);border-radius:5px;margin-top:4px"><div style="height:100%;width:${v / maxCat * 100}%;background:var(--azul);border-radius:5px"></div></div></div>`).join("")}
+        ${cats.map(([c, v]) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(c)}</b><span>${brl0(v)}</span></div><div style="height:8px;background:var(--fundo-suave);border-radius:5px;margin-top:4px"><div style="height:100%;width:${v / maxCat * 100}%;background:var(--azul);border-radius:5px"></div></div></div>`).join("")}
         <div class="caixa mt"><div class="linhas-valor"><span>Receitas do ano</span><b>${brl0(fat.total)}</b><span>Despesas do ano</span><b>${brl0(desp)}</b><span class="t">Lucro do ano</span><span class="t">${brl0(fat.total - desp)}</span></div></div>
         <button class="btn sec mt" style="width:100%" data-acao="conectarBanco">Conectar conta bancária (Open Finance)</button>
       </div>
@@ -379,7 +386,7 @@ telas.carteira = () => {
         <thead><tr><th>Empresa</th><th>Cidade</th><th class="num">Faturado ${ANO}</th><th style="width:170px">Uso do limite</th><th class="num">DAS atraso</th><th>Certificado</th><th>Último acesso</th><th></th></tr></thead>
         <tbody>${lista.map(c => `<tr ${c.atual ? `class="clicavel" data-acao="abrirMEI"` : ""}>
           <td><b>${esc(c.nome)}</b><br><small class="muted">${esc(c.atividade)} · <span style="white-space:nowrap">${c.cnpj}</span></small></td><td>${esc(c.cidade)}</td><td class="num">${brl0(c.faturado)}</td>
-          <td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--fundo);border-radius:5px"><div style="height:100%;width:${Math.min(c.p, 1) * 100}%;border-radius:5px;background:${{ ok: "#014070", atencao: "#B54708", urgente: "#B42318" }[nivelP(c.p)]}"></div></div><span class="st ${nivelP(c.p)}" style="min-width:58px;justify-content:center">${pct(c.p)}</span></div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--fundo-suave);border-radius:5px"><div style="height:100%;width:${Math.min(c.p, 1) * 100}%;border-radius:5px;background:${{ ok: "var(--azul)", atencao: "var(--pendente)", urgente: "var(--erro)" }[nivelP(c.p)]}"></div></div><span class="st ${nivelP(c.p)}" style="min-width:58px;justify-content:center">${pct(c.p)}</span></div></td>
           <td class="num">${c.dasAtraso ? `<span class="st urgente">! ${c.dasAtraso}</span>` : `<span class="st ok">✓</span>`}</td>
           <td>${c.certificado ? `<span class="st ${c.certDias <= 15 ? "urgente" : c.certDias <= 45 ? "atencao" : "neutro"}">${dataBR(c.certificado)}</span>` : `<span class="muted">não tem</span>`}</td>
           <td>${c.semAcesso > 30 ? `<span class="st atencao">${dataBR(c.acesso)}</span>` : dataBR(c.acesso)}</td>

@@ -77,25 +77,19 @@ const Auth = (() => {
     const el = document.createElement("div");
     el.className = "login";
     el.innerHTML = `
-      <section class="login-marca">
-        <img src="assets/logo_branco_lilas.png" alt="Regência Contabilidade">
-        <h1>Portal do <b>MEI</b></h1>
-        <p>DAS, notas fiscais, limite de faturamento e declaração anual num lugar só, com a Regência ao seu lado.</p>
-        <ul><li>Guias do DAS sem entrar no PGMEI</li><li>Emissão de NFS-e com aviso de limite</li><li>Alertas de todos os prazos do MEI</li></ul>
-      </section>
-      <section class="login-form">
-        <form id="formLogin" novalidate>
-          <h2>Entrar</h2>
-          <p class="muted">Use o CNPJ do seu MEI ou o e-mail da equipe.</p>
-          <div class="campo"><label for="lgUsuario">CNPJ ou e-mail</label><input id="lgUsuario" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="00.000.000/0000-00" required></div>
-          <div class="campo"><label for="lgSenha">Senha</label>
-            <div class="senha"><input id="lgSenha" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" id="lgVer" aria-label="Mostrar senha">Mostrar</button></div></div>
-          <div id="lgErro" class="lg-erro" role="alert"></div>
-          <button class="btn" id="lgEntrar" type="submit">Entrar</button>
-          <button class="link" type="button" id="lgEsqueci">Esqueci minha senha</button>
-          <p class="lg-demo">Ambiente de demonstração com uma empresa de teste. Os acessos estão no README do projeto.</p>
-        </form>
-      </section>`;
+      <form class="login-cartao" id="formLogin" novalidate>
+        <img class="logo" src="assets/logo_azul.png" alt="Regência Contabilidade">
+        <div class="produto">Portal do MEI <span class="st atencao">Demonstração</span></div>
+        <h2>Entrar</h2>
+        <p>DAS, notas fiscais e prazos do seu MEI. Entre com o CNPJ da empresa ou o e-mail da equipe.</p>
+        <div class="campo"><label for="lgUsuario">CNPJ ou e-mail</label><input id="lgUsuario" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="00.000.000/0000-00" required></div>
+        <div class="campo"><label for="lgSenha">Senha</label>
+          <div class="senha"><input id="lgSenha" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" id="lgVer" aria-label="Mostrar senha">Mostrar</button></div></div>
+        <p id="lgErro" class="lg-erro" role="alert"></p>
+        <button class="btn" id="lgEntrar" type="submit">Entrar</button>
+        <div style="margin-top:.8rem"><button class="link" type="button" id="lgEsqueci">Esqueci minha senha</button></div>
+        <p class="lg-demo">Ambiente de demonstração com uma empresa de teste. Os acessos estão no README do projeto.</p>
+      </form>`;
     document.body.appendChild(el);
     const f = el.querySelector("#formLogin"), erro = el.querySelector("#lgErro"), senha = el.querySelector("#lgSenha");
     el.querySelector("#lgVer").addEventListener("click", e => { const ver = senha.type === "password"; senha.type = ver ? "text" : "password"; e.target.textContent = ver ? "Ocultar" : "Mostrar"; });

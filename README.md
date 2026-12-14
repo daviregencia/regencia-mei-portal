@@ -1,6 +1,6 @@
 # Regência MEI: Portal do MEI (protótipo)
 
-Protótipo navegável do produto para MEI da Regência Contabilidade, no padrão visual Regência 2027.
+Protótipo navegável do produto para MEI da Regência Contabilidade, com o design do GeraNota Fiscal.
 Dados **fictícios** e integrações **simuladas**. Data de referência fixa: 14/12/2026 (`HOJE_DEMO` em `js/dados.js`).
 
 ## Como abrir
@@ -45,13 +45,13 @@ Na versão real, o login vai para o backend (gov.br ou e-mail + senha com 2 fato
 
 ```
 index.html
-css/app.css        padrão 2027 (azul #014070, cinzas, Montserrat embutida)
+css/app.css        design do GeraNota Fiscal (verde-petróleo #015F54, Inter, modo escuro)
 js/regras.js       regras do MEI: limite, valor e vencimento do DAS, multa/juros, alertas
 js/dados.js        dados de demonstração + armazenamento local
 js/servicos.js     camada de integrações (hoje simulada; mesmas assinaturas da versão real)
 js/auth.js         login de demonstração e sessão
 js/app.js          telas, ações e roteamento
-assets/, fontes/   logos e fonte do kit Regência 2027
+assets/           logos da Regência
 ```
 
 Valores legais (limite de R$ 81 mil, salário mínimo, ISS/ICMS fixos) ficam só em `js/regras.js`.
