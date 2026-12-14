@@ -5,6 +5,10 @@ Dados **fictícios** e integrações **simuladas**. Data de referência fixa: 14
 
 ## Como abrir
 
+Online (GitHub Pages): https://daviregencia.github.io/regencia-mei-portal/
+
+Localmente:
+
 ```powershell
 python -m http.server 8765 --bind 127.0.0.1 --directory "$HOME\Downloads\mei-regencia"
 ```
